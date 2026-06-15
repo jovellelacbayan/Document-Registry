@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R2TMC DRCC Document Registry 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:#0d9488;--teal2:#0f766e;--teal-bg:#f0fdfa;
+  --blue:#2563eb;--violet:#7c3aed;--green:#16a34a;--amber:#d97706;--cyan:#0891b2;--red:#dc2626;--slate:#64748b;
+  --surface:#ffffff;--surface2:#f8fafc;--surface3:#f1f5f9;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --text:#0f172a;--text2:#334155;--text3:#64748b;--text4:#94a3b8;
+  --rs:6px;--rs2:10px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow2:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:#f0f4f8;color:var(--text);font-size:13px;min-height:100vh}
+/* ── TOPBAR ── */
+.topbar{background:var(--teal);color:#fff;padding:0 20px;display:flex;align-items:center;gap:12px;min-height:52px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.tb-logo{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:4px;letter-spacing:.5px}
+.tb-title{font-size:15px;font-weight:600;letter-spacing:.01em}
+.tb-sub{font-size:10.5px;opacity:.75;font-weight:400}
+.tb-right{margin-left:auto;display:flex;gap:7px;align-items:center}
+.btn-top{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 13px;border-radius:var(--rs);font-size:11.5px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;transition:background .15s}
+.btn-top:hover{background:rgba(255,255,255,.28)}
+.btn-add{background:#fff;color:var(--teal2);border:none;padding:6px 13px;border-radius:var(--rs);font-size:11.5px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;transition:all .15s}
+.btn-add:hover{background:#e0fdf4}
+/* cloud sync status */
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#86efac;display:inline-block;margin-right:5px;box-shadow:0 0 0 2px rgba(134,239,172,.3)}
+.sync-dot.syncing{background:#fbbf24;animation:pulse 1s infinite}
+.sync-dot.err{background:#f87171}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-lbl{font-size:10.5px;opacity:.85}
+/* ── NAV ── */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;gap:2px;position:sticky;top:52px;z-index:99;overflow-x:auto}
+.nav::-webkit-scrollbar{height:3px}.nav::-webkit-scrollbar-thumb{background:var(--border2)}
+.nav-tab{padding:10px 14px;font-size:11.5px;font-weight:600;color:var(--text3);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;transition:all .15s;user-select:none}
+.nav-tab:hover{color:var(--text2)}
+.nav-tab.on{color:var(--teal);border-color:var(--teal)}
+/* ── MAIN ── */
+.main{padding:18px 20px;max-width:1600px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs2);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.ch{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.ct{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--teal);display:inline-block}
+.cb{padding:14px 16px}
+.cbadge{background:var(--teal-bg);color:var(--teal2);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px}
+/* ── KPI ROW ── */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs2);padding:14px 16px;border-top:3px solid var(--teal);box-shadow:var(--shadow);transition:transform .15s;animation:slideUp .4s ease both}
+.kpi:hover{transform:translateY(-2px)}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.kpi-n{font-size:28px;font-weight:700;color:var(--teal);line-height:1;font-family:'IBM Plex Mono',monospace}
+.kpi-l{font-size:11px;font-weight:600;color:var(--text2);margin-top:5px;text-transform:uppercase;letter-spacing:.05em}
+.kpi-s{font-size:10px;color:var(--text4);margin-top:2px}
+.kpi-pct-row{display:flex;align-items:center;gap:7px;margin-top:8px}
+.kpi-pct-bar{flex:1;height:4px;background:var(--surface3);border-radius:4px;overflow:hidden}
+.kpi-pct-fill{height:100%;background:var(--teal);border-radius:4px;transition:width .6s ease}
+.kpi-pct-lbl{font-size:10px;color:var(--text4);font-family:'IBM Plex Mono',monospace;min-width:30px}
+/* ── GRID ── */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.gf{grid-column:1/-1}
+/* ── BARCHART ── */
+.barchart{display:flex;flex-direction:column;gap:7px}
+.br{display:flex;align-items:center;gap:10px}
+.bl{font-size:10.5px;color:var(--text3);min-width:110px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl.code{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--text);font-size:10px}
+.bl.sub{font-size:9.5px;color:var(--text4)}
+.bt{flex:1;background:var(--surface3);border-radius:3px;height:14px;overflow:hidden}
+.bf{height:100%;border-radius:3px;transition:width .6s ease}
+.bv{font-size:11px;font-weight:700;color:var(--text2);min-width:24px;text-align:right;font-family:'IBM Plex Mono',monospace}
+/* ── DONUT ── */
+.dw{display:flex;align-items:center;gap:16px}
+.drel{position:relative;display:inline-flex}
+.dctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dn{font-size:18px;font-weight:800;font-family:'IBM Plex Mono',monospace;color:var(--text)}
+.dl{font-size:9px;color:var(--text4);text-transform:uppercase;font-weight:600;letter-spacing:.06em}
+.leglist{display:flex;flex-direction:column;gap:5px}
+.legr{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--text2)}
+.legsq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.legpct{margin-left:auto;font-size:10px;color:var(--text4);font-family:'IBM Plex Mono',monospace}
+.legv{font-size:11px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--text);min-width:22px;text-align:right}
+/* ── MONTHLY CHART ── */
+.mchart{display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;align-items:center;gap:8px}
+.ml{font-size:10px;color:var(--text4);min-width:28px;font-weight:600}
+.mbar{flex:1;display:flex;height:16px;border-radius:3px;overflow:hidden;gap:1px}
+.mseg{display:flex;align-items:center;justify-content:center;font-size:8px;color:rgba(255,255,255,.85);font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:clip;min-width:0;transition:flex .4s}
+.mtot{font-size:11px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--text);min-width:22px;text-align:right}
+/* ── TRACKING TILES ── */
+.trk-tiles{display:flex;flex-wrap:wrap;gap:10px}
+.trk-tile{padding:12px 16px;border-radius:var(--rs);text-align:center;min-width:100px}
+.trk-tile-n{font-size:24px;font-weight:800;font-family:'IBM Plex Mono',monospace;line-height:1;margin-bottom:6px}
+/* ── BADGES/PILLS ── */
+.trk-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:12px;font-size:9.5px;font-weight:700;white-space:nowrap}
+.tb-issued{background:#dcfce7;color:#166534}
+.tb-revised{background:#fef3c7;color:#92400e}
+.tb-newform{background:#dbeafe;color:#1e40af}
+.tb-ongoing{background:#f1f5f9;color:#475569}
+.tb-endorsed{background:#ede9fe;color:#5b21b6}
+.tb-cancelled{background:#fee2e2;color:#991b1b}
+.tb-transferred{background:#e0f2fe;color:#075985}
+.tb-newpol{background:#fff7ed;color:#9a3412}
+.pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-size:9px;font-weight:700;white-space:nowrap}
+.p-new{background:#dcfce7;color:#166534}.p-rev{background:#fef3c7;color:#92400e}
+.p-trf{background:#ede9fe;color:#5b21b6}.p-unc{background:#dbeafe;color:#1e40af}
+.p-can{background:#fee2e2;color:#991b1b}
+.svc-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.typ-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700}
+/* ── TABLE ── */
+.tw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{padding:8px 10px;background:var(--surface2);font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;position:sticky;top:0}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:hover td{background:#f8fafc}
+.c-reg{font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;color:var(--teal2);white-space:nowrap}
+.c-title .tmain{font-size:11.5px;color:var(--text);font-weight:500;max-width:320px;line-height:1.35}
+.c-stat{font-size:10.5px;color:var(--text3);max-width:220px}
+.c-area{font-size:11px;color:var(--text2);max-width:200px}
+.acts{display:flex;gap:5px;opacity:0;transition:opacity .15s}
+tr:hover .acts{opacity:1}
+.act-btn{cursor:pointer;padding:3px 6px;border-radius:4px;font-size:12px;background:var(--surface3);border:1px solid var(--border);transition:background .12s;user-select:none}
+.act-btn:hover{background:#e0f2fe}.act-btn.del:hover{background:#fee2e2}
+/* ── PER AREA / MONTHLY GRID ── */
+.mo-grid,.ar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.mo-card,.ar-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs2);padding:14px 16px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
+.mo-card:hover,.ar-card:hover{border-color:var(--teal);box-shadow:var(--shadow2)}
+.mo-hd,.ar-bot{display:flex;align-items:flex-end;justify-content:space-between}
+.mo-name,.ar-code{font-size:14px;font-weight:700;color:var(--text)}
+.mo-n,.ar-n{font-size:24px;font-weight:800;color:var(--teal);font-family:'IBM Plex Mono',monospace}
+.mo-spark{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:1px;margin:8px 0}
+.mo-seg{border-radius:2px}
+.mo-tags,.ar-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mo-tag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:10px}
+.ar-name{font-size:11px;color:var(--text3);margin:3px 0}
+.ar-l{font-size:10px;color:var(--text4)}
+/* filter bar */
+.fbar{padding:10px 16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border);background:var(--surface2)}
+.fb{background:var(--surface);border:1.5px solid var(--border2);color:var(--text3);padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;transition:all .13s}
+.fb:hover{border-color:var(--teal);color:var(--teal)}
+.fb.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.fsep{width:1px;height:20px;background:var(--border);margin:0 4px}
+.flbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text4)}
+.srch{display:flex;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--border2);border-radius:20px;padding:4px 12px;font-size:11.5px;color:var(--text3)}
+.srch input{border:none;outline:none;background:transparent;font-family:'IBM Plex Sans',sans-serif;font-size:11.5px;color:var(--text);width:200px}
+/* statsbar */
+.statsbar{display:flex;gap:12px;flex-wrap:wrap;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.sb-box{text-align:center;min-width:48px}
+.sb-n{font-size:18px;font-weight:800;font-family:'IBM Plex Mono',monospace;line-height:1}
+.sb-l{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text4);margin-top:2px}
+/* per-area registry */
+.ra-section{border:1px solid var(--border);border-radius:var(--rs2);overflow:hidden;margin-bottom:10px}
+.ra-hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);cursor:pointer;flex-wrap:wrap}
+.ra-code{font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:12px;color:var(--teal2);min-width:40px}
+.ra-name{font-size:12px;font-weight:600;color:var(--text);flex:1;min-width:120px}
+.ra-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-left:auto}
+.ra-cnt{font-size:18px;font-weight:800;font-family:'IBM Plex Mono',monospace;color:var(--teal)}
+.ra-tog{font-size:10px;color:var(--text4);transition:transform .2s}
+.ra-tog.closed{transform:rotate(180deg)}
+.ra-body{display:block}
+.ra-body.hidden{display:none}
+/* DRCC page */
+.drcc-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px;flex-shrink:0}
+/* tracking */
+.trk-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs2);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}
+.trk-hdr{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.trk-reg{font-family:'IBM Plex Mono',monospace;font-weight:800;font-size:12.5px;color:var(--teal2)}
+.yr-badge-2026{background:#dbeafe;color:#1e40af;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:10px}
+.hidden{display:none!important}
+/* count label */
+.cntlbl{font-size:10.5px;color:var(--text4);text-align:right;padding:8px 16px;border-top:1px solid var(--border)}
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.show{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:var(--rs2);padding:24px;width:min(600px,95vw);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.18);transform:translateY(10px);transition:transform .2s}
+.overlay.show .modal{transform:translateY(0)}
+.modal-title{font-size:15px;font-weight:800;color:var(--text);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-full{grid-column:1/-1}
+.form-lbl{font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.form-inp,.form-sel,.form-ta{width:100%;padding:8px 11px;border:1.5px solid var(--border2);border-radius:var(--rs);font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;color:var(--text);background:var(--surface);outline:none;transition:border-color .13s}
+.form-inp:focus,.form-sel:focus,.form-ta:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.08)}
+.form-ta{resize:vertical;min-height:70px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.btn-save{background:var(--teal);color:#fff;border:none;padding:8px 20px;border-radius:var(--rs);font-size:12.5px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;transition:background .13s}
+.btn-save:hover{background:var(--teal2)}
+.btn-cancel{background:var(--surface2);color:var(--text3);border:1.5px solid var(--border2);padding:8px 16px;border-radius:var(--rs);font-size:12.5px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif}
+/* ── CLOUD CONFIG PANEL ── */
+.cloud-panel{background:#fff7ed;border:1.5px solid #fdba74;border-radius:var(--rs2);padding:16px 18px;margin-bottom:14px;display:none}
+.cloud-panel.show{display:block}
+.cloud-panel h3{font-size:13px;font-weight:700;color:#c2410c;margin-bottom:8px}
+.cloud-panel p{font-size:11.5px;color:#7c2d12;margin-bottom:10px;line-height:1.55}
+/* ── ADMIN LOGIN ── */
+.admin-bar{display:flex;gap:8px;align-items:center}
+/* ── PRINT ── */
+@media print{.topbar,.nav,.fbar,.acts,.btn-top,.btn-add,.admin-bar,.cloud-panel{display:none!important}.page{display:block!important}.card{break-inside:avoid}}
+/* ── RESPONSIVE ── */
+@media(max-width:900px){.kpi-row{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr}}
+@media(max-width:600px){.kpi-row{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-logo">R2TMC</div>
+  <div>
+    <div class="tb-title">DRCC Document Registry</div>
+    <div class="tb-sub">Region II Trauma and Medical Center · Quality Improvement Unit</div>
+  </div>
+  <div class="tb-right">
+    <span class="sync-dot" id="syncDot"></span>
+    <span class="sync-lbl" id="syncLbl">Offline</span>
+    <button class="btn-top" onclick="window.print()">🖨 Print</button>
+    <button class="btn-top" onclick="showCloudConfig()">☁ Cloud Setup</button>
+    <button class="btn-top" onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn-add" onclick="openAdd()">＋ Add Document</button>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav">
+  <div class="nav-tab on" onclick="goPage('dashboard',this)">📊 Dashboard</div>
+  <div class="nav-tab" onclick="goPage('monthly',this)">📅 Per Month</div>
+  <div class="nav-tab" onclick="goPage('perarea',this)">🏥 Per Area</div>
+  <div class="nav-tab" onclick="goPage('regarea',this)">📋 Registry by Area</div>
+  <div class="nav-tab" onclick="goPage('tracking',this)">🔍 Tracking</div>
+  <div class="nav-tab" onclick="goPage('transactions',this)">📝 All Transactions</div>
+  <div class="nav-tab" onclick="goPage('drcc',this)">👤 DRCC Workload</div>
+  <div class="nav-tab" onclick="goPage('qmsrouting',this)">📬 QMS Routing</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- CLOUD CONFIG PANEL -->
+<div class="cloud-panel" id="cloudPanel">
+  <h3>☁ Cloud Storage Setup (Google Sheets)</h3>
+  <p>Enter your Google Sheets configuration to enable cross-device sync. The sheet must have these columns in row 1: <b>ID, RegNo, DateReceived, DateEffective, Month, Service, ProcessCode, ProcessArea, DocumentTitle, DocType, Action, VersionFrom, VersionTo, DRCC, TrackingStatus, StatusRemarks</b></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div style="flex:1;min-width:260px">
+      <div class="form-lbl">Google Sheets ID (from URL)</div>
+      <input class="form-inp" id="cfgSheetId" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms" style="width:100%">
+    </div>
+    <div style="flex:1;min-width:220px">
+      <div class="form-lbl">Sheet/Tab Name</div>
+      <input class="form-inp" id="cfgSheetName" placeholder="Registry" style="width:100%">
+    </div>
+    <div style="flex:0 0 auto">
+      <div class="form-lbl">API Key (read-only public)</div>
+      <input class="form-inp" id="cfgApiKey" placeholder="AIzaSy..." style="width:220px">
+    </div>
+    <button class="btn-save" onclick="saveCloudConfig()">Save & Connect</button>
+    <button class="btn-cancel" onclick="document.getElementById('cloudPanel').classList.remove('show')">Cancel</button>
+  </div>
+  <p style="margin-top:10px;font-size:10.5px;color:#92400e">⚠ For full read/write from any device, publish your Google Sheet and use Apps Script as a Web App. <a href="https://developers.google.com/sheets" target="_blank" style="color:#c2410c">See docs →</a></p>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div class="page active" id="page-dashboard">
+  <div class="kpi-row" id="kpis"></div>
+  <div class="g3">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="dot"></span>Date Effectivity by Month</div><div class="cbadge" id="badge-total">— records</div></div>
+      <div class="cb"><div class="mchart" id="mo-chart"></div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="dot" style="--dc:#7c3aed"></span>Transaction Types</div></div>
+      <div class="cb" id="donut-wrap"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="dot" style="--dc:#2563eb"></span>Document Types</div></div>
+      <div class="cb"><div class="barchart" id="type-bc"></div></div>
+    </div>
+  </div>
+  <div class="g3">
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="dot" style="--dc:#0891b2"></span>By Service Area</div></div>
+      <div class="cb"><div class="barchart" id="svc-bc"></div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="dot" style="--dc:#d97706"></span>Top Process Areas</div></div>
+      <div class="cb"><div class="barchart" id="area-bc"></div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><span class="dot" style="--dc:#16a34a"></span>DRCC Workload</div></div>
+      <div class="cb"><div class="barchart" id="drcc-bc"></div></div>
+    </div>
+  </div>
+  <div class="card gf">
+    <div class="ch"><div class="ct"><span class="dot" style="--dc:#dc2626"></span>Document Tracking Status</div><div class="cbadge" id="trk-badge">—</div></div>
+    <div class="cb"><div class="trk-tiles" id="trk-tiles"></div></div>
+  </div>
+</div>
+
+<!-- PER MONTH PAGE -->
+<div class="page" id="page-monthly">
+  <div class="mo-grid" id="mo-grid"></div>
+  <div id="mo-detail"></div>
+</div>
+
+<!-- PER AREA PAGE -->
+<div class="page" id="page-perarea">
+  <div class="ar-grid" id="ar-grid"></div>
+  <div id="ar-detail"></div>
+</div>
+
+<!-- REGISTRY PER AREA PAGE -->
+<div class="page" id="page-regarea">
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+    <span class="flbl">Service:</span>
+    <div id="ra-svc-btns" style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button class="fb on" onclick="setRaSvc('',this)">All</button>
+      <button class="fb" onclick="setRaSvc('OMCC',this)">OMCC</button>
+      <button class="fb" onclick="setRaSvc('MEDICAL SERVICE',this)">Medical</button>
+      <button class="fb" onclick="setRaSvc('NURSING SERVICE',this)">Nursing</button>
+      <button class="fb" onclick="setRaSvc('AHPS',this)">AHPS</button>
+      <button class="fb" onclick="setRaSvc('HOPSS',this)">HOPSS</button>
+    </div>
+    <div class="srch" style="margin-left:auto"><span style="color:var(--text3);font-size:12px">🔍</span><input type="text" id="ra-search" placeholder="Search area or document…" oninput="renderRegArea()"></div>
+  </div>
+  <div id="ra-content"></div>
+</div>
+
+<!-- TRACKING PAGE -->
+<div class="page" id="page-tracking">
+  <div class="card gf">
+    <div style="padding:14px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+      <div style="flex:1;min-width:160px">
+        <div class="form-lbl">Search</div>
+        <input id="tq" type="text" class="form-inp" placeholder="Reg. no., title, area, DRCC…" oninput="renderTracking()">
+      </div>
+      <div><div class="form-lbl">Tracking Status</div>
+        <select id="ts" class="form-sel" onchange="renderTracking()">
+          <option value="">All</option><option>Issued</option><option>Revised</option><option>New Form</option><option>New Policy</option><option>Endorsed</option><option>Transferred</option><option>Cancelled</option><option>On-going</option>
+        </select>
+      </div>
+      <div><div class="form-lbl">Service</div>
+        <select id="tsvc" class="form-sel" onchange="renderTracking()">
+          <option value="">All</option><option>OMCC</option><option>HOPSS</option><option>AHPS</option><option>NURSING SERVICE</option><option>MEDICAL SERVICE</option>
+        </select>
+      </div>
+      <div><div class="form-lbl">Action</div>
+        <select id="tact" class="form-sel" onchange="renderTracking()">
+          <option value="">All</option><option>New/Creation</option><option>Revision</option><option>Transfer</option><option>Uncontrolled Copy</option><option>Cancellation</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div id="trk-results"></div>
+</div>
+
+<!-- ALL TRANSACTIONS PAGE -->
+<div class="page" id="page-transactions">
+  <div class="card">
+    <div class="fbar" id="trans-fbar">
+      <span class="flbl">Service:</span>
+      <button class="fb on" onclick="setF('svc','',this)">All</button>
+      <button class="fb" onclick="setF('svc','OMCC',this)">OMCC</button>
+      <button class="fb" onclick="setF('svc','MEDICAL SERVICE',this)">Medical</button>
+      <button class="fb" onclick="setF('svc','NURSING SERVICE',this)">Nursing</button>
+      <button class="fb" onclick="setF('svc','AHPS',this)">AHPS</button>
+      <button class="fb" onclick="setF('svc','HOPSS',this)">HOPSS</button>
+      <div class="fsep"></div>
+      <span class="flbl">Type:</span>
+      <button class="fb on" onclick="setF('type','',this)">All</button>
+      <button class="fb" onclick="setF('type','Policy',this)">Policy</button>
+      <button class="fb" onclick="setF('type','Form',this)">Form</button>
+      <button class="fb" onclick="setF('type','Work Instruction',this)">WI</button>
+      <button class="fb" onclick="setF('type','Procedure',this)">Procedure</button>
+      <button class="fb" onclick="setF('type','Manual',this)">Manual</button>
+      <div class="fsep"></div>
+      <span class="flbl">Action:</span>
+      <button class="fb on" onclick="setF('action','',this)">All</button>
+      <button class="fb" onclick="setF('action','Uncontrolled Copy',this)">Uncont.</button>
+      <button class="fb" onclick="setF('action','Transfer',this)">Transfer</button>
+      <button class="fb" onclick="setF('action','New/Creation',this)">New</button>
+      <button class="fb" onclick="setF('action','Revision',this)">Rev</button>
+      <button class="fb" onclick="setF('action','Cancellation',this)">Cancel</button>
+      <div class="srch" style="margin-left:auto"><span style="color:var(--text3)">🔍</span><input type="text" placeholder="Search…" oninput="F.q=this.value;renderTrans()"></div>
+    </div>
+    <div class="tw">
+      <table class="tbl" style="min-width:1100px">
+        <thead><tr>
+          <th>Reg. No.</th><th>Date Rcvd</th><th>Month</th><th>Service</th><th>Process Area</th>
+          <th>Document Title</th><th>Type</th><th>Action</th><th>Ver.</th>
+          <th>Date Eff.</th><th>DRCC</th><th>Tracking</th><th>Status/Remarks</th><th></th>
+        </tr></thead>
+        <tbody id="trans-tbody"></tbody>
+      </table>
+    </div>
+    <div class="cntlbl" id="trans-cnt"></div>
+  </div>
+</div>
+
+<!-- DRCC WORKLOAD PAGE -->
+<div class="page" id="page-drcc">
+  <div id="drcc-content"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!--  QMS DOCUMENT ROUTING TRACKER PAGE            -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-qmsrouting">
+<style>
+/* ── ROUTING TRACKER SCOPED STYLES ── */
+#qrt-wrap { font-family: 'IBM Plex Sans', sans-serif; color: var(--text); }
+#qrt-wrap .qrt-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 16px; }
+#qrt-wrap .qrt-stat {
+  background: #fff; border-radius: 10px; padding: 16px 18px;
+  border-top: 4px solid var(--teal); box-shadow: 0 1px 4px rgba(0,0,0,.07);
+}
+#qrt-wrap .qrt-stat.gold   { border-top-color: #d97706; }
+#qrt-wrap .qrt-stat.green  { border-top-color: #16a34a; }
+#qrt-wrap .qrt-stat.red    { border-top-color: #dc2626; }
+#qrt-wrap .qrt-stat-val { font-size: 28px; font-weight: 800; color: var(--text); font-family: 'IBM Plex Mono', monospace; line-height: 1; }
+#qrt-wrap .qrt-stat-lbl { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-top: 4px; }
+/* Controls */
+#qrt-wrap .qrt-controls {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  background: #fff; border-radius: 10px; padding: 12px 16px;
+  border: 1px solid var(--border); margin-bottom: 14px;
+}
+#qrt-wrap .qrt-search-wrap { position: relative; flex: 1; min-width: 200px; }
+#qrt-wrap .qrt-search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text4); width: 14px; height: 14px; }
+#qrt-wrap .qrt-inp { border: 1.5px solid var(--border2); border-radius: 6px; padding: 7px 11px; font-size: 12.5px; font-family: 'IBM Plex Sans',sans-serif; color: var(--text); background: var(--surface2); outline: none; transition: border .15s; }
+#qrt-wrap .qrt-inp:focus { border-color: var(--teal); background: #fff; }
+#qrt-wrap .qrt-search-wrap .qrt-inp { width: 100%; padding-left: 30px; }
+#qrt-wrap select.qrt-inp { padding-right: 24px; }
+#qrt-wrap .qrt-btn { border: none; border-radius: 6px; padding: 7px 14px; font-size: 12px; font-family: inherit; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all .15s; }
+#qrt-wrap .qrt-btn-primary { background: var(--teal); color: #fff; }
+#qrt-wrap .qrt-btn-primary:hover { background: var(--teal2); }
+#qrt-wrap .qrt-btn-outline { background: transparent; border: 1.5px solid var(--border2); color: var(--text2); }
+#qrt-wrap .qrt-btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+/* Table */
+#qrt-wrap .qrt-table-wrap { background: #fff; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+#qrt-wrap .qrt-table-hdr { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #0f172a; }
+#qrt-wrap .qrt-table-hdr-title { font-size: 12.5px; font-weight: 700; color: #fff; }
+#qrt-wrap .qrt-table-hdr-count { font-size: 11px; color: #94a3b8; }
+#qrt-wrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#qrt-wrap thead th { background: var(--surface2); padding: 9px 12px; text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); border-bottom: 2px solid var(--border); white-space: nowrap; }
+#qrt-wrap tbody tr { border-bottom: 1px solid var(--border); transition: background .12s; }
+#qrt-wrap tbody tr:last-child { border-bottom: none; }
+#qrt-wrap tbody tr:hover td { background: #f0fdfa; }
+#qrt-wrap td { padding: 10px 12px; vertical-align: middle; }
+#qrt-wrap .qrt-ref { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; color: var(--teal2); background: var(--teal-bg); padding: 3px 7px; border-radius: 4px; white-space: nowrap; }
+#qrt-wrap .qrt-subject-main { font-weight: 600; color: var(--text); line-height: 1.3; max-width: 220px; }
+#qrt-wrap .qrt-subject-rmk { font-size: 10.5px; color: var(--text3); max-width: 220px; }
+/* Badges */
+#qrt-wrap .qbadge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+#qrt-wrap .qbadge::before { content:''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .7; }
+#qrt-wrap .qb-pending   { background: #fef3c7; color: #92400e; }
+#qrt-wrap .qb-routing   { background: #cffafe; color: #155e75; }
+#qrt-wrap .qb-received  { background: #dcfce7; color: #166534; }
+#qrt-wrap .qb-returned  { background: #fee2e2; color: #991b1b; }
+#qrt-wrap .qb-filed     { background: #ede9fe; color: #5b21b6; }
+#qrt-wrap .qb-forwarded { background: #dbeafe; color: #1e40af; }
+#qrt-wrap .qprio { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+#qrt-wrap .qp-urgent { background: #fee2e2; color: #dc2626; }
+#qrt-wrap .qp-high   { background: #fff7ed; color: #d97706; }
+#qrt-wrap .qp-normal { background: #dcfce7; color: #16a34a; }
+/* Action buttons */
+#qrt-wrap .qrt-acts { display: flex; gap: 4px; }
+#qrt-wrap .qact { border: 1.5px solid var(--border2); background: transparent; border-radius: 5px; padding: 3px 7px; font-size: 11.5px; cursor: pointer; color: var(--text3); transition: all .12s; }
+#qrt-wrap .qact:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-bg); }
+#qrt-wrap .qact.qroute { border-color: #16a34a; color: #16a34a; }
+#qrt-wrap .qact.qroute:hover { background: #dcfce7; }
+#qrt-wrap .qact.qdel { border-color: #dc2626; color: #dc2626; }
+#qrt-wrap .qact.qdel:hover { background: #fee2e2; }
+/* Modal */
+#qrt-wrap .qrt-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 600; align-items: center; justify-content: center; }
+#qrt-wrap .qrt-overlay.open { display: flex; }
+#qrt-wrap .qrt-modal { background: #fff; border-radius: 12px; width: 580px; max-width: 96vw; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+#qrt-wrap .qrt-mhd { background: #0f172a; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; border-radius: 12px 12px 0 0; }
+#qrt-wrap .qrt-mhd h3 { color: #fff; font-size: 14px; font-weight: 700; }
+#qrt-wrap .qrt-mclose { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; }
+#qrt-wrap .qrt-mclose:hover { color: #fff; }
+#qrt-wrap .qrt-mbody { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+#qrt-wrap .qrt-frow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#qrt-wrap .qrt-fg { display: flex; flex-direction: column; gap: 4px; }
+#qrt-wrap .qrt-fg.full { grid-column: 1/-1; }
+#qrt-wrap .qrt-fg label { font-size: 10px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
+#qrt-wrap .qrt-fg input, #qrt-wrap .qrt-fg select, #qrt-wrap .qrt-fg textarea { width: 100%; padding: 7px 10px; border: 1.5px solid var(--border2); border-radius: 6px; font-family: 'IBM Plex Sans',sans-serif; font-size: 12.5px; color: var(--text); background: var(--surface2); outline: none; transition: border .13s; }
+#qrt-wrap .qrt-fg input:focus, #qrt-wrap .qrt-fg select:focus, #qrt-wrap .qrt-fg textarea:focus { border-color: var(--teal); background: #fff; }
+#qrt-wrap .qrt-fg textarea { resize: vertical; min-height: 64px; }
+#qrt-wrap .qrt-mfoot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+/* Slip modal */
+#qrt-wrap .qrt-slip-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+#qrt-wrap .qrt-slip-table th { background: #0f172a; color: #fff; padding: 7px 10px; text-align: left; font-size: 10.5px; }
+#qrt-wrap .qrt-slip-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+#qrt-wrap .qrt-slip-table tr:hover td { background: var(--teal-bg); }
+/* Toast */
+#qrt-toast { position: fixed; bottom: 28px; right: 28px; background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 8px; font-size: 12.5px; font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,.2); transform: translateY(70px); opacity: 0; transition: all .3s; z-index: 9999; display: flex; align-items: center; gap: 7px; }
+#qrt-toast.show { transform: translateY(0); opacity: 1; }
+#qrt-toast.success { border-left: 4px solid var(--teal); }
+#qrt-toast.error   { border-left: 4px solid #dc2626; }
+@media (max-width: 768px) { #qrt-wrap .qrt-stats { grid-template-columns: repeat(2,1fr); } #qrt-wrap .qrt-frow { grid-template-columns: 1fr; } }
+</style>
+
+<div id="qrt-wrap">
+  <!-- Stats -->
+  <div class="qrt-stats">
+    <div class="qrt-stat"><div class="qrt-stat-val" id="qrt-statTotal">0</div><div class="qrt-stat-lbl">Total Documents</div></div>
+    <div class="qrt-stat gold"><div class="qrt-stat-val" id="qrt-statPending">0</div><div class="qrt-stat-lbl">Pending / For Action</div></div>
+    <div class="qrt-stat green"><div class="qrt-stat-val" id="qrt-statReceived">0</div><div class="qrt-stat-lbl">Received / Filed</div></div>
+    <div class="qrt-stat red"><div class="qrt-stat-val" id="qrt-statUrgent">0</div><div class="qrt-stat-lbl">Urgent Priority</div></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="qrt-controls">
+    <div class="qrt-search-wrap">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="qrt-search" class="qrt-inp" placeholder="Search reference, subject, originator…">
+    </div>
+    <select id="qrt-fStatus" class="qrt-inp">
+      <option value="">All Status</option>
+      <option>Pending</option><option>For Routing</option><option>Forwarded</option>
+      <option>Received</option><option>Returned</option><option>Filed</option>
+    </select>
+    <select id="qrt-fType" class="qrt-inp">
+      <option value="">All Types</option>
+      <option>Manual</option><option>Policy</option><option>Procedure</option>
+      <option>Work Instruction</option><option>Form</option>
+    </select>
+    <select id="qrt-fPriority" class="qrt-inp">
+      <option value="">All Priority</option>
+      <option>Urgent</option><option>High</option><option>Normal</option>
+    </select>
+    <button class="qrt-btn qrt-btn-primary" onclick="qrtOpenAdd()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Add Document
+    </button>
+    <button class="qrt-btn qrt-btn-outline" onclick="qrtExportCSV()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+      Export
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="qrt-table-wrap">
+    <div class="qrt-table-hdr">
+      <span class="qrt-table-hdr-title">📋 Routed QMS Documents</span>
+      <span class="qrt-table-hdr-count" id="qrt-tableCount">Loading…</span>
+    </div>
+    <div class="tw">
+    <table style="min-width:1100px">
+      <thead>
+        <tr>
+          <th>Reference No.</th><th>Subject</th><th>Type</th>
+          <th>Originator / From</th><th>Date Received</th><th>Deadline</th>
+          <th>Priority</th><th>Status</th><th>Routed To</th><th style="text-align:center">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="qrt-tbody"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- ADD/EDIT MODAL -->
+  <div class="qrt-overlay" id="qrt-addModal">
+    <div class="qrt-modal">
+      <div class="qrt-mhd">
+        <h3 id="qrt-modalTitle">➕ Add Routed Document</h3>
+        <button class="qrt-mclose" onclick="qrtCloseModal('qrt-addModal')">✕</button>
+      </div>
+      <div class="qrt-mbody">
+        <div class="qrt-frow">
+          <div class="qrt-fg"><label>Registration / Reference No.</label><input type="text" id="qrt-fRef" placeholder="e.g. N26-MC-01 or FS2026-0045"></div>
+          <div class="qrt-fg"><label>Document Type</label>
+            <select id="qrt-fType"><option>Manual</option><option>Policy</option><option>Procedure</option><option>Work Instruction</option><option>Form</option></select>
+          </div>
+        </div>
+        <div class="qrt-fg full"><label>Document Title / Subject</label><textarea id="qrt-fSubject" rows="2" placeholder="Full title of document"></textarea></div>
+
+        <!-- DRRRF toggle checkbox -->
+        <div class="qrt-fg full" style="flex-direction:row;align-items:center;gap:8px">
+          <input type="checkbox" id="qrt-isDRRRF" style="width:15px;height:15px;accent-color:var(--teal);cursor:pointer">
+          <label for="qrt-isDRRRF" style="font-size:11.5px;font-weight:600;color:var(--text2);text-transform:none;letter-spacing:normal;cursor:pointer">This document was processed via a DRRRF — include registration details</label>
+        </div>
+
+        <!-- DRRRF-specific fields (shown/hidden by type) -->
+        <div id="qrt-drrrf-fields" style="display:none;border:1.5px solid var(--border2);border-radius:8px;padding:14px;background:var(--teal-bg);display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:10px;font-weight:800;color:var(--teal2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px">📄 DRRRF Details</div>
+          <div class="qrt-frow">
+            <div class="qrt-fg"><label>Doc. Reference No. (Current)</label><input type="text" id="qrt-fDocRef" placeholder="e.g. PR-PS01-CQ06-07-01"></div>
+            <div class="qrt-fg"><label>New Doc. Reference No.</label><input type="text" id="qrt-fNewDocRef" placeholder="e.g. PR-PS01-CQ06-07-02"></div>
+          </div>
+          <div class="qrt-frow">
+            <div class="qrt-fg"><label>Action Type</label>
+              <select id="qrt-fAction"><option>Revision</option><option>Creation</option><option>Cancellation</option><option>Copy Request</option><option>Transfer</option></select>
+            </div>
+            <div class="qrt-fg"><label>Initiator</label><input type="text" id="qrt-fInitiator" placeholder="Name of initiator"></div>
+          </div>
+          <div class="qrt-frow">
+            <div class="qrt-fg"><label>Initial Reviewer</label><input type="text" id="qrt-fInitReviewer" placeholder="Name / Designation"></div>
+            <div class="qrt-fg"><label>Initial Review Date</label><input type="date" id="qrt-fInitReviewDate"></div>
+          </div>
+          <div class="qrt-fg full"><label>Initial Review Comments</label><input type="text" id="qrt-fInitReviewComments" placeholder="Comments / Suggestions"></div>
+          <div class="qrt-frow">
+            <div class="qrt-fg"><label>Technical Reviewer</label><input type="text" id="qrt-fTechReviewer" placeholder="Name / Date"></div>
+            <div class="qrt-fg"><label>Final Reviewer</label><input type="text" id="qrt-fFinalReviewer" placeholder="Name / Date"></div>
+          </div>
+          <div class="qrt-frow">
+            <div class="qrt-fg"><label>Approval Status</label>
+              <select id="qrt-fApprovalStatus"><option>Approved</option><option>Disapproved</option><option>Pending</option></select>
+            </div>
+            <div class="qrt-fg"><label>Approval Remarks</label><input type="text" id="qrt-fApprovalRemarks" placeholder="e.g. For registration"></div>
+          </div>
+          <div class="qrt-frow">
+            <div class="qrt-fg"><label>Issued By (DRCC)</label><input type="text" id="qrt-fIssuedBy" placeholder="Name"></div>
+            <div class="qrt-fg"><label>Quality Improvement Officer</label><input type="text" id="qrt-fQIO" placeholder="Name, MD"></div>
+          </div>
+          <div class="qrt-fg full"><label>Date Effective</label><input type="date" id="qrt-fDateEff"></div>
+        </div>
+
+        <div class="qrt-frow">
+          <div class="qrt-fg"><label>Requesting Process Area / From</label><input type="text" id="qrt-fFrom" placeholder="Office / Name"></div>
+          <div class="qrt-fg"><label>Routed To</label><input type="text" id="qrt-fTo" placeholder="Office / Name"></div>
+        </div>
+        <div class="qrt-frow">
+          <div class="qrt-fg"><label>Date Received</label><input type="date" id="qrt-fDateReceived"></div>
+          <div class="qrt-fg"><label>Deadline / Action Date</label><input type="date" id="qrt-fDeadline"></div>
+        </div>
+        <div class="qrt-frow">
+          <div class="qrt-fg"><label>Priority</label>
+            <select id="qrt-fPriority2"><option>Normal</option><option>High</option><option>Urgent</option></select>
+          </div>
+          <div class="qrt-fg"><label>Status</label>
+            <select id="qrt-fStatus2"><option>Pending</option><option>For Routing</option><option>Forwarded</option><option>Received</option><option>Returned</option><option>Filed</option></select>
+          </div>
+        </div>
+        <div class="qrt-fg full"><label>Remarks / Action Required</label><textarea id="qrt-fRemarks" rows="2" placeholder="Notes, action required, or instructions"></textarea></div>
+      </div>
+      <div class="qrt-mfoot">
+        <button class="qrt-btn qrt-btn-outline" onclick="qrtCloseModal('qrt-addModal')">Cancel</button>
+        <button class="qrt-btn qrt-btn-primary" onclick="qrtSave()">💾 Save Document</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROUTING SLIP MODAL -->
+  <div class="qrt-overlay" id="qrt-slipModal">
+    <div class="qrt-modal">
+      <div class="qrt-mhd">
+        <h3>📋 Routing Slip</h3>
+        <button class="qrt-mclose" onclick="qrtCloseModal('qrt-slipModal')">✕</button>
+      </div>
+      <div class="qrt-mbody" id="qrt-slipBody"></div>
+      <div class="qrt-mfoot">
+        <button class="qrt-btn qrt-btn-outline" onclick="qrtCloseModal('qrt-slipModal')">Close</button>
+        <button class="qrt-btn qrt-btn-primary" onclick="window.print()">🖨️ Print Slip</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /qrt-wrap -->
+
+<div id="qrt-toast"></div>
+
+<script>
+(function(){
+  const QRT_KEY = 'r2tmc_qms_routing_v1';
+  const QRT_SEED_VER = 5;
+  const QRT_SEED_KEY = 'r2tmc_qms_routing_seed_ver';
+  let qrtDocs = [];
+  let qrtEdit = -1;
+
+  function qrtLoad(){
+    try { qrtDocs = JSON.parse(localStorage.getItem(QRT_KEY)||'[]'); } catch(e){ qrtDocs=[]; }
+    const seedVer = parseInt(localStorage.getItem(QRT_SEED_KEY)||'0');
+    if(qrtDocs.length===0 || seedVer < QRT_SEED_VER){
+      qrtDocs=[];
+      qrtSaveData();
+      localStorage.setItem(QRT_SEED_KEY, QRT_SEED_VER);
+    }
+  }
+
+  function qrtSaveData(){ localStorage.setItem(QRT_KEY, JSON.stringify(qrtDocs)); }
+
+  function qrtStatusBadge(s){
+    const m={Pending:'qb-pending','For Routing':'qb-routing',Received:'qb-received',Returned:'qb-returned',Filed:'qb-filed',Forwarded:'qb-forwarded'};
+    return `<span class="qbadge ${m[s]||'qb-pending'}">${s}</span>`;
+  }
+  function qrtPrioBadge(p){
+    const m={Urgent:'qp-urgent',High:'qp-high',Normal:'qp-normal'};
+    return `<span class="qprio ${m[p]||'qp-normal'}">${p}</span>`;
+  }
+
+  window.qrtRender=function(){
+    const q=(document.getElementById('qrt-search')||{value:''}).value.toLowerCase();
+    const fs=(document.getElementById('qrt-fStatus')||{value:''}).value;
+    const ft=(document.getElementById('qrt-fType')||{value:''}).value;
+    const fp=(document.getElementById('qrt-fPriority')||{value:''}).value;
+    const filtered=qrtDocs.filter(d=>{
+      const match=!q||[d.ref,d.subject,d.from,d.to].join(' ').toLowerCase().includes(q);
+      return match&&(!fs||d.status===fs)&&(!ft||d.type===ft)&&(!fp||d.priority===fp);
+    });
+    const tbody=document.getElementById('qrt-tbody');
+    if(!tbody) return;
+    if(filtered.length===0){
+      tbody.innerHTML='<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text4);font-size:12.5px">📭 No documents found. Add a new document or adjust filters.</td></tr>';
+    } else {
+      tbody.innerHTML=filtered.map(d=>{
+        const ri=qrtDocs.indexOf(d);
+        let deadlineCell='—';
+        if(d.deadline){
+          const diff=Math.ceil((new Date(d.deadline)-new Date())/86400000);
+          const st=diff<0?'color:#dc2626;font-weight:700':diff<=2?'color:#d97706;font-weight:700':'';
+          deadlineCell=`<span style="${st}">${d.deadline}${diff<0?' ⚠️':diff<=2?' ⏰':''}</span>`;
+        }
+        return `<tr>
+          <td><span class="qrt-ref">${d.ref}</span>${d.type==='DRRRF'?`<div style="font-size:9.5px;color:var(--teal2);font-family:'IBM Plex Mono',monospace;margin-top:3px">${d.action||''}</div>`:''}</td>
+          <td><div class="qrt-subject-main">${d.subject}</div>${d.type==='DRRRF'&&d.docRefNo?`<div class="qrt-subject-rmk">📄 ${d.docRefNo}${d.newDocRefNo?' → '+d.newDocRefNo:''}</div>`:d.remarks?`<div class="qrt-subject-rmk">${d.remarks.substring(0,55)}${d.remarks.length>55?'…':''}</div>`:''}</td>
+          <td style="font-size:11px;color:var(--text2)">${(()=>{const tc={Manual:'#0f766e,#f0fdfa',Policy:'#1e40af,#dbeafe',Procedure:'#5b21b6,#ede9fe','Work Instruction':'#075985,#e0f2fe',Form:'#166534,#dcfce7'}[d.type];return tc?`<span style="color:${tc.split(',')[0]};background:${tc.split(',')[1]};font-weight:700;padding:2px 7px;border-radius:4px;font-size:10.5px;white-space:nowrap">${d.type}</span>`:d.type;})()} </td>
+          <td style="font-size:11px">${d.from}</td>
+          <td style="font-size:11px;font-family:'IBM Plex Mono',monospace">${d.dateReceived||'—'}</td>
+          <td style="font-size:11px">${deadlineCell}</td>
+          <td>${qrtPrioBadge(d.priority)}</td>
+          <td>${qrtStatusBadge(d.status)}</td>
+          <td style="font-size:11px">${d.to}</td>
+          <td><div class="qrt-acts">
+            <button class="qact" onclick="qrtViewSlip(${ri})" title="Routing Slip">📋</button>
+            <button class="qact" onclick="qrtOpenEdit(${ri})" title="Edit">✏️</button>
+            <button class="qact qroute" onclick="qrtQuickStatus(${ri},'Received')" title="Mark Received">✔</button>
+            <button class="qact qdel" onclick="qrtDelete(${ri})" title="Delete">🗑</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }
+    const el=n=>document.getElementById(n);
+    el('qrt-statTotal').textContent=qrtDocs.length;
+    el('qrt-statPending').textContent=qrtDocs.filter(d=>['Pending','For Routing','Forwarded'].includes(d.status)).length;
+    el('qrt-statReceived').textContent=qrtDocs.filter(d=>['Received','Filed'].includes(d.status)).length;
+    el('qrt-statUrgent').textContent=qrtDocs.filter(d=>d.priority==='Urgent').length;
+    el('qrt-tableCount').textContent=`Showing ${filtered.length} of ${qrtDocs.length} documents`;
+  };
+
+  window.qrtOpenAdd=function(){ qrtEdit=-1; _qrtFillForm({}); document.getElementById('qrt-modalTitle').textContent='➕ Add Routed Document'; document.getElementById('qrt-addModal').classList.add('open'); };
+  window.qrtOpenEdit=function(i){ qrtEdit=i; _qrtFillForm(qrtDocs[i]); document.getElementById('qrt-modalTitle').textContent='✏️ Edit Document'; document.getElementById('qrt-addModal').classList.add('open'); };
+
+  function _qrtToggleDRRRF(){
+    const checked=(document.getElementById('qrt-isDRRRF')||{checked:false}).checked;
+    document.getElementById('qrt-drrrf-fields').style.display=checked?'flex':'none';
+  }
+
+  function _qrtFillForm(d){
+    const g=id=>document.getElementById(id);
+    g('qrt-fRef').value=d.ref||'';
+    g('qrt-fType').value=d.type||'Procedure';
+    g('qrt-fSubject').value=d.subject||'';
+    g('qrt-fFrom').value=d.from||'';
+    g('qrt-fTo').value=d.to||'';
+    g('qrt-fDateReceived').value=d.dateReceived||new Date().toISOString().slice(0,10);
+    g('qrt-fDeadline').value=d.deadline||'';
+    g('qrt-fPriority2').value=d.priority||'Normal';
+    g('qrt-fStatus2').value=d.status||'Pending';
+    g('qrt-fRemarks').value=d.remarks||'';
+    // DRRRF fields
+    g('qrt-fDocRef').value=d.docRefNo||'';
+    g('qrt-fNewDocRef').value=d.newDocRefNo||'';
+    g('qrt-fAction').value=d.action||'Revision';
+    g('qrt-fInitiator').value=d.initiator||'';
+    g('qrt-fInitReviewer').value=d.initialReviewer||'';
+    g('qrt-fInitReviewDate').value=d.initialReviewDate||'';
+    g('qrt-fInitReviewComments').value=d.initialReviewComments||'';
+    g('qrt-fTechReviewer').value=d.technicalReviewer||'';
+    g('qrt-fFinalReviewer').value=d.finalReviewer||'';
+    g('qrt-fApprovalStatus').value=d.approvalStatus||'Approved';
+    g('qrt-fApprovalRemarks').value=d.approvalRemarks||'';
+    g('qrt-fIssuedBy').value=d.issuedBy||'';
+    g('qrt-fQIO').value=d.qio||'';
+    g('qrt-fDateEff').value=d.dateEffective||'';
+    _qrtToggleDRRRF();
+    // bind toggle on checkbox
+    const cb=document.getElementById('qrt-isDRRRF');
+    if(cb) cb.checked=!!(d.docRefNo||d.action||d.approvers);
+    if(cb) cb.onchange=_qrtToggleDRRRF;
+  }
+  window.qrtSave=function(){
+    const g=id=>document.getElementById(id).value.trim();
+    const ref=g('qrt-fRef'), subject=document.getElementById('qrt-fSubject').value.trim();
+    if(!ref||!subject){ qrtToast('Registration No. and subject are required.','error'); return; }
+    const isDRRRF=(document.getElementById('qrt-isDRRRF')||{checked:false}).checked;
+    const d={
+      ref, type:document.getElementById('qrt-fType').value, subject,
+      from:g('qrt-fFrom'), to:g('qrt-fTo'),
+      dateReceived:document.getElementById('qrt-fDateReceived').value,
+      deadline:document.getElementById('qrt-fDeadline').value,
+      priority:document.getElementById('qrt-fPriority2').value,
+      status:document.getElementById('qrt-fStatus2').value,
+      remarks:document.getElementById('qrt-fRemarks').value.trim()
+    };
+    if(isDRRRF){
+      d.docRefNo=g('qrt-fDocRef');
+      d.newDocRefNo=g('qrt-fNewDocRef');
+      d.action=document.getElementById('qrt-fAction').value;
+      d.initiator=g('qrt-fInitiator');
+      d.initialReviewer=g('qrt-fInitReviewer');
+      d.initialReviewDate=document.getElementById('qrt-fInitReviewDate').value;
+      d.initialReviewComments=g('qrt-fInitReviewComments');
+      d.technicalReviewer=g('qrt-fTechReviewer');
+      d.finalReviewer=g('qrt-fFinalReviewer');
+      d.approvalStatus=document.getElementById('qrt-fApprovalStatus').value;
+      d.approvalRemarks=g('qrt-fApprovalRemarks');
+      d.issuedBy=g('qrt-fIssuedBy');
+      d.qio=g('qrt-fQIO');
+      d.dateEffective=document.getElementById('qrt-fDateEff').value;
+    }
+    if(qrtEdit===-1){ qrtDocs.unshift(d); qrtToast('Document added.','success'); }
+    else { qrtDocs[qrtEdit]=d; qrtToast('Document updated.','success'); }
+    qrtSaveData(); qrtRender(); qrtCloseModal('qrt-addModal');
+  };
+  window.qrtDelete=function(i){ if(!confirm(`Delete document "${qrtDocs[i].ref}"?`)) return; qrtDocs.splice(i,1); qrtSaveData(); qrtRender(); qrtToast('Document deleted.','success'); };
+  window.qrtQuickStatus=function(i,s){ qrtDocs[i].status=s; qrtSaveData(); qrtRender(); qrtToast(`Marked as ${s}.`,'success'); };
+  window.qrtViewSlip=function(i){
+    const d=qrtDocs[i];
+    const slipLabel=(txt,val)=>`<tr><th width="42%">${txt}</th><td>${val||'—'}</td></tr>`;
+    let html='';
+    if(d.docRefNo||d.action||d.approvers){
+      const approverRows=(d.approvers||[]).map(a=>`<tr><td style="font-size:11px">${a.area}</td><td style="font-size:11px">${a.name}</td><td style="font-size:11px;white-space:nowrap">${a.date||'—'}</td><td style="font-size:11px;max-width:200px">${a.comments||'—'}</td></tr>`).join('');
+      html=`
+        <div style="text-align:center;margin-bottom:14px">
+          <div style="font-size:13px;font-weight:800;color:var(--teal2)">DOCUMENT REQUEST, REVIEW & REGISTRATION FORM</div>
+          <div style="font-size:11px;color:var(--text3)">FM-PS01-CQ06-23-06 &nbsp;|&nbsp; R2TMC – Quality Improvement Unit</div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Part I. Document Information</div>
+          <table class="qrt-slip-table">
+            ${slipLabel('Registration No.',`<strong>${d.ref}</strong>`)}
+            ${slipLabel('Action Type',`<span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700">${d.action||'—'}</span>`)}
+            ${slipLabel('Document Reference No.',d.docRefNo)}
+            ${slipLabel('New Document Reference No.',d.newDocRefNo)}
+            ${slipLabel('Document Title',`<strong>${d.subject}</strong>`)}
+            ${slipLabel('Requesting Process Area',d.from)}
+            ${slipLabel('Initiator',d.initiator)}
+          </table>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Part II. Initial Review</div>
+          <table class="qrt-slip-table">
+            ${slipLabel('Date of Review',d.initialReviewDate)}
+            ${slipLabel('Reviewer',d.initialReviewer)}
+            ${slipLabel('Comments / Suggestions',d.initialReviewComments)}
+          </table>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Part III. Final Review and Approval</div>
+          <table class="qrt-slip-table" style="min-width:500px">
+            <thead><tr><th>Area / Office</th><th>Name</th><th>Date</th><th>Comments / Suggestions</th></tr></thead>
+            <tbody>${approverRows||'<tr><td colspan="4" style="text-align:center;color:var(--text4);padding:10px">No approvers recorded.</td></tr>'}</tbody>
+          </table>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Part IV. Registration / Approval</div>
+          <table class="qrt-slip-table">
+            ${slipLabel('Technical Reviewer',d.technicalReviewer)}
+            ${slipLabel('Final Reviewer',d.finalReviewer)}
+            ${slipLabel('Approval Status',`<span style="background:${d.approvalStatus==='Approved'?'#dcfce7':'#fee2e2'};color:${d.approvalStatus==='Approved'?'#166534':'#991b1b'};padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700">${d.approvalStatus||'—'}</span>`)}
+            ${slipLabel('Approval Remarks',d.approvalRemarks)}
+            ${slipLabel('Issued By (DRCC)',d.issuedBy)}
+            ${slipLabel('Quality Improvement Officer',d.qio)}
+            ${slipLabel('Date Effective',`<strong>${d.dateEffective||'—'}</strong>`)}
+          </table>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div style="font-size:10px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Routing Details</div>
+          <table class="qrt-slip-table">
+            ${slipLabel('Date Received by QIU',d.dateReceived)}
+            ${slipLabel('Routed To',d.to)}
+            ${slipLabel('Priority',d.priority)}
+            ${slipLabel('Current Status',d.status)}
+            ${slipLabel('Remarks',d.remarks)}
+          </table>
+        </div>`;
+    } else {
+      html=`
+        <div style="margin-bottom:14px">
+          <div style="font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">Document Details</div>
+          <table class="qrt-slip-table">
+            ${slipLabel('Reference No.',`<strong>${d.ref}</strong>`)}
+            ${slipLabel('Document Type',d.type)}
+            ${slipLabel('Subject',d.subject)}
+            ${slipLabel('Originator / From',d.from)}
+            ${slipLabel('Routed To',d.to)}
+            ${slipLabel('Date Received',d.dateReceived)}
+            ${slipLabel('Deadline',d.deadline)}
+            ${slipLabel('Priority',d.priority)}
+            ${slipLabel('Status',d.status)}
+            ${slipLabel('Remarks',d.remarks)}
+          </table>
+        </div>
+        <div>
+          <div style="font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">Routing Action</div>
+          <table class="qrt-slip-table">
+            <thead><tr><th>Action</th><th>Office / Name</th><th>Date</th><th>Signature</th></tr></thead>
+            <tbody>
+              <tr><td>Received by</td><td style="min-width:120px">_______________</td><td>${d.dateReceived||'___________'}</td><td>_______________</td></tr>
+              <tr><td>Endorsed to</td><td>_______________</td><td>___________</td><td>_______________</td></tr>
+              <tr><td>Action Taken</td><td>_______________</td><td>___________</td><td>_______________</td></tr>
+              <tr><td>Filed / Archived</td><td>_______________</td><td>___________</td><td>_______________</td></tr>
+            </tbody>
+          </table>
+        </div>`;
+    }
+    html+=`<div style="margin-top:14px;font-size:10.5px;color:var(--text4);text-align:center">R2TMC – Quality Improvement Unit | QMS Document Routing Tracker | Generated: ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})}</div>`;
+    document.getElementById('qrt-slipBody').innerHTML=html;
+    document.getElementById('qrt-slipModal').classList.add('open');
+  };
+  window.qrtCloseModal=function(id){ document.getElementById(id).classList.remove('open'); };
+  window.qrtExportCSV=function(){
+    const hdr=['Reference No.','Type','Subject','From','To','Date Received','Deadline','Priority','Status','Remarks'];
+    const rows=qrtDocs.map(d=>[d.ref,d.type,`"${d.subject}"`,d.from,d.to,d.dateReceived,d.deadline,d.priority,d.status,`"${d.remarks}"`]);
+    const csv=[hdr.join(','),...rows.map(r=>r.join(','))].join('\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+    a.download=`R2TMC_QMSRouting_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    qrtToast('CSV exported.','success');
+  };
+  function qrtToast(msg,type='success'){
+    const t=document.getElementById('qrt-toast');
+    t.textContent=(type==='success'?'✅ ':'❌ ')+msg; t.className=`show ${type}`;
+    setTimeout(()=>t.className='',3000);
+  }
+
+  // Event listeners (deferred until elements exist)
+  function qrtBindEvents(){
+    ['qrt-search','qrt-fStatus','qrt-fType','qrt-fPriority'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el) el.addEventListener('input',qrtRender),el.addEventListener('change',qrtRender);
+    });
+    document.querySelectorAll('.qrt-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+  }
+
+  qrtLoad();
+  // Expose for goPage hook
+  window._qrtInit=function(){ qrtBindEvents(); qrtRender(); };
+})();
+</script>
+</div><!-- /page-qmsrouting -->
+
+<!-- EDIT/ADD MODAL -->
+<div class="overlay" id="modal-overlay" onclick="e=>e.target===this&&closeModal()">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-title" id="modal-title">Add Document</div>
+  <input type="hidden" id="edit-id">
+  <div class="form-grid">
+    <div>
+      <div class="form-lbl">Registry No.</div>
+      <input class="form-inp" id="f-regno" placeholder="N26-MC-01">
+    </div>
+    <div>
+      <div class="form-lbl">Date Received</div>
+      <input class="form-inp" id="f-date" type="date">
+    </div>
+    <div>
+      <div class="form-lbl">Date Effective</div>
+      <input class="form-inp" id="f-dateeff" type="date">
+    </div>
+    <div>
+      <div class="form-lbl">Service</div>
+      <select class="form-sel" id="f-service">
+        <option>OMCC</option><option>HOPSS</option><option>AHPS</option><option>NURSING SERVICE</option><option>MEDICAL SERVICE</option>
+      </select>
+    </div>
+    <div>
+      <div class="form-lbl">Process Code</div>
+      <input class="form-inp" id="f-pcode" placeholder="CQ06">
+    </div>
+    <div>
+      <div class="form-lbl">Process Area</div>
+      <input class="form-inp" id="f-parea" placeholder="Quality Improvement Unit">
+    </div>
+    <div class="form-full">
+      <div class="form-lbl">Document Title</div>
+      <input class="form-inp" id="f-title" placeholder="FM-PS01-CQ06-34 Appendix B...">
+    </div>
+    <div>
+      <div class="form-lbl">Document Type</div>
+      <select class="form-sel" id="f-doctype">
+        <option>Form</option><option>Policy</option><option>Work Instruction</option><option>Procedure</option><option>Manual</option>
+      </select>
+    </div>
+    <div>
+      <div class="form-lbl">Action</div>
+      <select class="form-sel" id="f-action">
+        <option>New/Creation</option><option>Revision</option><option>Transfer</option><option>Uncontrolled Copy</option><option>Cancellation</option>
+      </select>
+    </div>
+    <div>
+      <div class="form-lbl">Version From</div>
+      <input class="form-inp" id="f-vfrom" placeholder="00">
+    </div>
+    <div>
+      <div class="form-lbl">Version To</div>
+      <input class="form-inp" id="f-vto" placeholder="01">
+    </div>
+    <div>
+      <div class="form-lbl">DRCC Member</div>
+      <input class="form-inp" id="f-drcc" placeholder="Hana">
+    </div>
+    <div>
+      <div class="form-lbl">Tracking Status</div>
+      <select class="form-sel" id="f-tracking">
+        <option>New Form</option><option>New Policy</option><option>Revised</option><option>Issued</option><option>Endorsed</option><option>On-going</option><option>Transferred</option><option>Cancelled</option>
+      </select>
+    </div>
+    <div class="form-full">
+      <div class="form-lbl">Status / Remarks</div>
+      <textarea class="form-ta" id="f-remarks" placeholder="Issued to Ms. ..."></textarea>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+    <button class="btn-save" onclick="saveRecord()">💾 Save</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// SEED DATA (115 records from registry — v20260512)
+// ═══════════════════════════════════════════════════════════
+const SEED = [
+  {id:200,regNo:'U26-MC-01',dateRcvd:'2026-01-16',dateEff:'2026-01-16',month:'January',service:'OMCC',pCode:'HK03',pArea:'Housekeeping Unit',title:'PY-PS01-AD02-02 Pest Control Management',docType:'Policy',action:'Uncontrolled Copy',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'Issued',remarks:'Issued to Ms. Leticia Pagbilao'},
+  {id:201,regNo:'U26-MC-01',dateRcvd:'2026-01-16',dateEff:'2026-01-16',month:'January',service:'OMCC',pCode:'HK03',pArea:'Housekeeping Unit',title:'FM-PS01-AD02-01 Pest Control Log',docType:'Form',action:'Uncontrolled Copy',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'Issued',remarks:'Issued to Ms. Leticia Pagbilao'},
+  {id:202,regNo:'U26-MC-02',dateRcvd:'2026-01-26',dateEff:'2026-01-26',month:'January',service:'OMCC',pCode:'PA09',pArea:'Patient Safety Unit',title:'WI-PS01-ND04-30 Preparation and Administration of Medication',docType:'Policy',action:'Uncontrolled Copy',vFrom:'02',vTo:'03',drcc:'K. Antonio',tracking:'Issued',remarks:'Hard copy issued to Ms. Mary Jane R. Florendo'},
+  {id:203,regNo:'U26-MC-03',dateRcvd:'2026-01-27',dateEff:'2026-01-27',month:'January',service:'OMCC',pCode:'RD12',pArea:'Department of Radiology & Imaging Science',title:'PY-PS01-IC10-07 Infection Prevention and Control General Policy',docType:'Policy',action:'Uncontrolled Copy',vFrom:'02',vTo:'03',drcc:'K. Antonio',tracking:'Issued',remarks:'Electronic copy issued to Ms. Vivien Marie C. Leprozo'},
+  {id:204,regNo:'T26-MC-04',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-03 CAHC Training Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'On-going',remarks:'Will check on going documents for registration of IMU.'},
+  {id:205,regNo:'T26-MC-05',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-04 Nutrition and Dietetics Training Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Sir Lemuel. Already sent soft copies thru email.'},
+  {id:206,regNo:'T26-MC-06',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-05 Basic Intravenous Therapy (IVT) Training and IVT Update',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Mam Rona. Already sent soft copies thru email.'},
+  {id:207,regNo:'T26-MC-06',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-06 Nursing Masteral Students\' Practicum',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Mam Rona. Already sent soft copies thru email.'},
+  {id:208,regNo:'T26-MC-06',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-07 Students\' Affiliation',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Mam Rona. Already sent soft copies thru email.'},
+  {id:209,regNo:'T26-MC-07',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-09 Residency Training in Anatomic and Clinical Pathology',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Sir Jodel. Already sent soft copies thru email.'},
+  {id:210,regNo:'T26-MC-08',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-10 Pediatric Residency Training Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Sir Lyell. Soft copies already sent by Mam Mimi.'},
+  {id:211,regNo:'T26-MC-08',dateRcvd:'2026-02-01',dateEff:'',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'PY-PS07-PD06-02 Pediatric Residency Training',docType:'Work Instruction',action:'Transfer',vFrom:'01',vTo:'02',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Sir Lyell. Soft copies already sent by Mam Mimi.'},
+  {id:212,regNo:'T26-MC-09',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-11 Obstetrics and Gynecology Residency Training Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Sir Jodel. Already sent soft copies thru email.'},
+  {id:213,regNo:'T26-MC-09',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-16 Conducting BEmONC Training Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Sir Jodel. Already sent soft copies thru email.'},
+  {id:214,regNo:'T26-MC-09',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-17 BEmONC Post Training Evaluation',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Sir Jodel. Already sent soft copies thru email.'},
+  {id:215,regNo:'T26-MC-10',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-12 Medicine Residency Training Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Mam Chindy. Soft copies already sent by Mam Mimi.'},
+  {id:216,regNo:'T26-MC-11',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-13 Surgery Residency Training Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Sir Lyell. Soft copies already sent by Mam Mimi.'},
+  {id:217,regNo:'T26-MC-12',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-14 Radiologic Technologist Training Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Sir Mark. Soft copies already sent thru email.'},
+  {id:218,regNo:'T26-MC-13',dateRcvd:'2026-02-01',dateEff:'2026-02-01',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-15 Pharmacy Internship Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'Endorsed',remarks:'Endorsed to Mam Jaja. Soft copies already sent thru email.'},
+  {id:219,regNo:'T26-MC-14',dateRcvd:'2026-02-01',dateEff:'',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'WI-PS01-TD05-08 Anesthesia Residency Training Program',docType:'Work Instruction',action:'Transfer',vFrom:'02',vTo:'03',drcc:'M. Bricenio',tracking:'On-going',remarks:'(DRRRF @ Anesthesia last 12/02/2026)'},
+  {id:220,regNo:'N26-MC-15',dateRcvd:'2026-02-01',dateEff:'',month:'February',service:'OMCC',pCode:'TD05',pArea:'Professional Education, Training and Research Unit',title:'Learning and Development Management Policy',docType:'Policy',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'M. Bricenio',tracking:'On-going',remarks:'(To endorsed approved CREATION to QIU)'},
+  {id:221,regNo:'U26-MC-16',dateRcvd:'2026-02-10',dateEff:'2026-02-10',month:'February',service:'OMCC',pCode:'PA09',pArea:'Patient Safety Unit',title:'WI-PS01-ND04-07 Transfer of Patient from One Area to Another (Trans-in or Trans-out)',docType:'Work Instruction',action:'Uncontrolled Copy',vFrom:'02',vTo:'03',drcc:'K. Antonio',tracking:'Issued',remarks:'Hard copy issued to Ms. Mary Jane Florendo'},
+  {id:222,regNo:'N26-MC-17',dateRcvd:'2025-10-08',dateEff:'2026-01-05',month:'January',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-34 Appendix B – Process Flowchart',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'New Form',remarks:'New Form'},
+  {id:223,regNo:'N26-MC-17',dateRcvd:'2025-10-08',dateEff:'2026-01-05',month:'January',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-35 Appendix C – Process Map',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'New Form',remarks:'New Form'},
+  {id:224,regNo:'N26-MC-17',dateRcvd:'2025-10-08',dateEff:'2026-01-05',month:'January',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-36 Appendix D – RACI',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'New Form',remarks:'New Form'},
+  {id:225,regNo:'N26-MC-17',dateRcvd:'2025-10-08',dateEff:'2026-01-05',month:'January',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-37 Appendix E – Quality Objective Indicator',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'New Form',remarks:'New Form'},
+  {id:226,regNo:'N26-MC-17',dateRcvd:'2025-10-08',dateEff:'2026-01-05',month:'January',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-38 Appendix F – SWOT Analysis',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'New Form',remarks:'New Form'},
+  {id:227,regNo:'N26-MC-17',dateRcvd:'2025-10-08',dateEff:'2026-01-05',month:'January',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-39 Appendix G – Context Of The Organization',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'New Form',remarks:'New Form'},
+  {id:228,regNo:'N26-MC-17',dateRcvd:'2025-10-08',dateEff:'2026-01-05',month:'January',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-40 Appendix H – Risk Management Plan',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'New Form',remarks:'New Form'},
+  {id:229,regNo:'N26-MC-17',dateRcvd:'2025-10-08',dateEff:'2026-01-05',month:'January',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-41 Appendix I – Risk Matrix',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'New Form',remarks:'New Form'},
+  {id:230,regNo:'N26-MC-17',dateRcvd:'2025-10-08',dateEff:'2026-01-05',month:'January',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-42 Appendix J – Risk Register',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'New Form',remarks:'New Form'},
+  {id:231,regNo:'U26-MC-18',dateRcvd:'2026-03-13',dateEff:'2026-03-13',month:'March',service:'OMCC',pCode:'PA09',pArea:'Patient Safety Unit',title:'PR-PS04-AM01-01 Inpatient Registration',docType:'Procedure',action:'Uncontrolled Copy',vFrom:'06',vTo:'07',drcc:'K. Antonio',tracking:'Issued',remarks:'Electronic copy issued to Ms. Mary Jane Florendo'},
+  {id:232,regNo:'U26-MC-19',dateRcvd:'2026-03-06',dateEff:'2026-03-06',month:'March',service:'OMCC',pCode:'AN03',pArea:'Department of Anesthesiology',title:'PY-PS01-IC10-07 Infection Prevention and Control General Policy',docType:'Policy',action:'Uncontrolled Copy',vFrom:'02',vTo:'03',drcc:'K. Casiraya',tracking:'Issued',remarks:'Electronic copy issued to Dr. Mary Pangda'},
+  {id:233,regNo:'U26-MC-20',dateRcvd:'2025-03-16',dateEff:'2025-03-16',month:'March',service:'OMCC',pCode:'AN03',pArea:'Department of Anesthesiology',title:'PY-PS01-MH15-01 R2TMC Mental Health in the Workplace',docType:'Policy',action:'Uncontrolled Copy',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'Issued',remarks:'Electronic copy issued to Dr. Mary Pangda'},
+  {id:234,regNo:'N26-MC-21',dateRcvd:'2025-09-18',dateEff:'2026-03-23',month:'March',service:'OMCC',pCode:'OH14',pArea:'Occupational Safety and Health',title:'MN-PS01-OH14-01 The Beacon of Occupational Safety and Health',docType:'Manual',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'K. Antonio',tracking:'New Policy',remarks:'New Quality Manual'},
+  {id:235,regNo:'U26-MC-22',dateRcvd:'2026-03-23',dateEff:'2026-03-23',month:'March',service:'OMCC',pCode:'AH13',pArea:'Allied Health Professional Services',title:'PY-PS01-AD02-02 Pest Control Management',docType:'Policy',action:'Uncontrolled Copy',vFrom:'00',vTo:'01',drcc:'K. Casiraya',tracking:'Issued',remarks:'Electronic copy issued to Ms. Caroline P. Balcita'},
+  {id:236,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-02 Document Index',docType:'Form',action:'Revision',vFrom:'03',vTo:'04',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:237,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-OS01-CQ06-07 Internal Audit Checklist',docType:'Form',action:'Revision',vFrom:'03',vTo:'04',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:238,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-08 Auditor\'s Notes',docType:'Form',action:'Revision',vFrom:'03',vTo:'04',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:239,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-10 Audit Report',docType:'Form',action:'Revision',vFrom:'07',vTo:'08',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:240,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-15 Request for Action',docType:'Form',action:'Revision',vFrom:'09',vTo:'10',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:241,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-17 Document Distribution Masterlist',docType:'Form',action:'Revision',vFrom:'03',vTo:'04',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:242,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-18 Masterlist of External References',docType:'Form',action:'Revision',vFrom:'03',vTo:'04',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:243,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-21 Document Masterlist',docType:'Form',action:'Revision',vFrom:'03',vTo:'04',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:244,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-27 Best 5S Evaluation Form',docType:'Form',action:'Revision',vFrom:'01',vTo:'02',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:245,regNo:'R26-MC-23',dateRcvd:'2026-04-16',dateEff:'2026-04-16',month:'April',service:'OMCC',pCode:'CQ06',pArea:'Quality Improvement Unit',title:'FM-PS01-CQ06-33 Audit Programme',docType:'Form',action:'Revision',vFrom:'01',vTo:'02',drcc:'K. Casiraya',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:246,regNo:'T26-MS-01',dateRcvd:'2026-02-26',dateEff:'2026-04-06',month:'April',service:'MEDICAL SERVICE',pCode:'ER03',pArea:'Emergency Room',title:'FM-PS01-MD03-32 Emergency Care and Treatment Record',docType:'Form',action:'Transfer',vFrom:'02',vTo:'03',drcc:'Lyell',tracking:'Transferred',remarks:'Revised and Transferred to MD03'},
+  {id:247,regNo:'R26-NS-01',dateRcvd:'2025-09-12',dateEff:'2026-01-05',month:'January',service:'NURSING SERVICE',pCode:'IS20',pArea:'Isolation Unit',title:'PR-PS08-IS20-01 Care of Patient with Infectious/ Communicable Disease Requiring Isolation',docType:'Procedure',action:'Revision',vFrom:'01',vTo:'02',drcc:'Majoy Alayu',tracking:'Revised',remarks:'Revised and Updated'},
+  {id:248,regNo:'N26-NS-02',dateRcvd:'2025-08-13',dateEff:'2026-01-05',month:'January',service:'NURSING SERVICE',pCode:'IS20',pArea:'Isolation Unit',title:'FM-PS08-IS20-05 Health Assessment Questionnaire',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Majoy Alayu',tracking:'New Form',remarks:'New Form'},
+  {id:249,regNo:'T26-AH-01',dateRcvd:'2026-12-19',dateEff:'2026-01-16',month:'January',service:'AHPS',pCode:'AM01',pArea:'Admitting Section',title:'FM-PS04-AM02-05 Mga Karapatan at Tungkulin Bilang Pasyente at Bantay',docType:'Work Instruction',action:'Transfer',vFrom:'05',vTo:'06',drcc:'Fey',tracking:'Transferred',remarks:'Transferred to MSWD'},
+  {id:250,regNo:'N26-AH-02',dateRcvd:'2025-09-16',dateEff:'2026-01-05',month:'January',service:'AHPS',pCode:'PM11',pArea:'Pharmacy Department',title:'PY-PS07-PM11-02 Dangerous Drugs Supply Chain Management',docType:'Policy',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Jaja',tracking:'New Policy',remarks:'Creation'},
+  {id:251,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-21 Discharge Planning',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:252,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-22 Attendance Form',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:253,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-23 Closing Summary',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:254,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-24 Coaching and Mentoring',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:255,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-25 ER, OPD, Ward Referral to MSWD',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:256,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-26 Feedback Report',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:257,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-27 Group Work Activity Report',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:258,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-28 Inter-Agency Referral Form',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:259,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-29 Narrative Report',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:260,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-30 Pahintulot sa Pagbibigay Importmasyon',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:261,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-31 Progress Notes',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:262,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-32 Referral to Other Agencies',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:263,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-33 Service Card',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:264,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-34 Social Profile with Social Care Plan',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:265,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-35 Therapeutic Social Work Service Report',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:266,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-36 Worker-Patient Working Agreement Form',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:267,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-37 Daily Activity Report Form',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:268,regNo:'N26-AH-03',dateRcvd:'2026-01-19',dateEff:'2026-02-12',month:'February',service:'AHPS',pCode:'SS06',pArea:'Medical Social Work Department',title:'FM-PS04-SS06-38 Evaluation Form',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Dale',tracking:'New Form',remarks:'Creation'},
+  {id:269,regNo:'U26-AH-04',dateRcvd:'2026-03-17',dateEff:'2026-03-17',month:'March',service:'AHPS',pCode:'PM11',pArea:'Pharmacy Department',title:'WI-PS07-PM11-02 Storage and Safekeeping of Drugs and Medicine',docType:'Work Instruction',action:'Uncontrolled Copy',vFrom:'02',vTo:'03',drcc:'Jaja',tracking:'Issued',remarks:'Issued hard copy to Ma\'am Jocelyn Anna Marie Tiongson'},
+  {id:270,regNo:'U26-AH-05',dateRcvd:'2026-03-19',dateEff:'2026-03-19',month:'March',service:'AHPS',pCode:'PM11',pArea:'Pharmacy Department',title:'PY-PS07-PM11-02 Dangerous Drugs Supply Chain Management',docType:'Policy',action:'Uncontrolled Copy',vFrom:'00',vTo:'01',drcc:'Jaja',tracking:'Issued',remarks:'Issued hard copy to Sir John Michael A. Orpiano'},
+  {id:271,regNo:'T26-AH-06',dateRcvd:'2026-02-13',dateEff:'2026-03-23',month:'March',service:'AHPS',pCode:'AM01',pArea:'Admitting Section',title:'WI-PS04-AM01-01 Portal Verification',docType:'Work Instruction',action:'Transfer',vFrom:'05',vTo:'06',drcc:'Fey',tracking:'Transferred',remarks:'Transferred to MD03'},
+  {id:272,regNo:'T26-AH-07',dateRcvd:'2026-02-13',dateEff:'2026-03-23',month:'March',service:'AHPS',pCode:'AM01',pArea:'Admitting Section',title:'PR-PS04-AM01-01 Inpatient Registration',docType:'Procedure',action:'Transfer',vFrom:'07',vTo:'08',drcc:'Fey',tracking:'Revised',remarks:'Revised to current structure'},
+  {id:273,regNo:'R26-AH-08',dateRcvd:'2026-03-13',dateEff:'2026-04-16',month:'April',service:'AHPS',pCode:'RC05',pArea:'Health Information Management Department',title:'WI-PS04-RC05-04 Receiving and Recording of Health Records',docType:'Work Instruction',action:'Revision',vFrom:'03',vTo:'04',drcc:'Fey',tracking:'Revised',remarks:'Revised to current structure'},
+  {id:274,regNo:'U26-HS-01',dateRcvd:'2026-01-08',dateEff:'2026-01-08',month:'January',service:'HOPSS',pCode:'MI01',pArea:'Integrated Management Information System Section',title:'PY-PS06-MI01-02 Internet Usage Policy',docType:'Policy',action:'Uncontrolled Copy',vFrom:'00',vTo:'01',drcc:'Dasho',tracking:'Issued',remarks:'Issued to Mark Joseph Gajes'},
+  {id:275,regNo:'R26-HS-02',dateRcvd:'2026-01-22',dateEff:'2026-01-22',month:'January',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-13 Preventive Maintenance of Medical Equipment',docType:'Form',action:'Revision',vFrom:'04',vTo:'05',drcc:'Hana',tracking:'Revised',remarks:'Revised'},
+  {id:276,regNo:'N26-HS-03',dateRcvd:'2026-02-09',dateEff:'',month:'February',service:'HOPSS',pCode:'MI01',pArea:'Integrated Management Information System Section',title:'PY-PS06-MI01-04 Cybersecurity Policy',docType:'Policy',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'',tracking:'On-going',remarks:'Ongoing'},
+  {id:277,regNo:'R26-HS-04',dateRcvd:'2026-02-11',dateEff:'2026-03-09',month:'March',service:'HOPSS',pCode:'HC16',pArea:'Health Care Waste Management Committee',title:'PY-PS01-HC16-01 Health Care Waste Management',docType:'Policy',action:'Revision',vFrom:'01',vTo:'02',drcc:'Loimiel',tracking:'On-going',remarks:'Ongoing'},
+  {id:278,regNo:'N26-HS-05',dateRcvd:'2026-02-11',dateEff:'2026-03-09',month:'March',service:'HOPSS',pCode:'HC16',pArea:'Health Care Waste Management Committee',title:'MN-PS01-HC16-01 Health Care Waste Management Manual of Committee',docType:'Manual',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Loimiel',tracking:'On-going',remarks:'Ongoing'},
+  {id:279,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-25 Corrective Maintenance Checklist for Electricians',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:280,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-26 Installation Report for Electrical Fixtures and Equipment',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:281,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-27 Corrective Maintenance Checklist for Plumbers, Welders and Carpenters',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:282,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-28 Preventive Maintenance Checklist for Elevators',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:283,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-29 Preventive Maintenance for Fire Extinguishers',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:284,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-30 Preventive Maintenance Checklist for Fire Pump Engine, Fire Hose Cabinet and Fire Pipe Line',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:285,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-31 Preventive Maintenance Checklist for Fire Protection and Alarm System (FDAS)',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:286,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-32 Preventive Maintenance Checklist for Submersible Pumps',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:287,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-33 Preventive Maintenance Checklist for Industrial Fans',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:288,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-34 Preventive Maintenance Checklist for Industrial Exhaust Fans',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:289,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-35 Preventive Maintenance Checklist for Sewing Machines',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:290,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-36 Preventive Maintenance Checklist for Washing Machines',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:291,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-37 Preventive Maintenance Checklist for Tumble Dryer',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:292,regNo:'N26-HS-06',dateRcvd:'2025-12-12',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-38 Medical Equipment Technicians Accomplishments Report',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+  {id:293,regNo:'R26-HS-07',dateRcvd:'2025-10-27',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-02 Preventive Maintenance for Air-Conditioning Unit',docType:'Form',action:'Revision',vFrom:'03',vTo:'04',drcc:'Hana',tracking:'Revised',remarks:'Revised'},
+  {id:294,regNo:'R26-HS-07',dateRcvd:'2025-10-27',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-03 Preventive Maintenance Checklist for Generator Set',docType:'Form',action:'Revision',vFrom:'02',vTo:'03',drcc:'Hana',tracking:'Revised',remarks:'Revised'},
+  {id:295,regNo:'R26-HS-07',dateRcvd:'2025-10-27',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-10 Preventive Maintenance Checklist for Electrical Fixtures/Items',docType:'Form',action:'Revision',vFrom:'03',vTo:'04',drcc:'Hana',tracking:'Revised',remarks:'Revised'},
+  {id:296,regNo:'R26-HS-07',dateRcvd:'2025-10-27',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-11 Preventive Maintenance Checklist for Electrical Control System and distribution line',docType:'Form',action:'Revision',vFrom:'03',vTo:'04',drcc:'Hana',tracking:'Revised',remarks:'Revised'},
+  {id:297,regNo:'C26-HS-08',dateRcvd:'2025-10-27',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-05 Preventive Maintenance Checklist (Building Maintenance Man) Semi-Annual',docType:'Form',action:'Cancellation',vFrom:'01',vTo:'02',drcc:'Hana',tracking:'Cancelled',remarks:'Cancelled'},
+  {id:298,regNo:'C26-HS-08',dateRcvd:'2025-10-27',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-07 Preventive Maintenance Checklist (Carpenter) Semi-Annual',docType:'Form',action:'Cancellation',vFrom:'01',vTo:'02',drcc:'Hana',tracking:'Cancelled',remarks:'Cancelled'},
+  {id:299,regNo:'C26-HS-08',dateRcvd:'2025-10-27',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-09 Preventive Maintenance Checklist (Plumber) Quarterly',docType:'Form',action:'Cancellation',vFrom:'02',vTo:'03',drcc:'Hana',tracking:'Cancelled',remarks:'Cancelled'},
+  {id:300,regNo:'C26-HS-08',dateRcvd:'2025-10-27',dateEff:'2026-02-13',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-16 Preventive Maintenance of Generator Set',docType:'Form',action:'Cancellation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'Cancelled',remarks:'Cancelled'},
+  {id:301,regNo:'N26-HS-09',dateRcvd:'2025-09-25',dateEff:'2026-01-05',month:'January',service:'HOPSS',pCode:'HR01',pArea:'Human Resource Management Section',title:'FM-PS03-HR01-45 Personnel Information Update Request Form',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Rhea',tracking:'New Form',remarks:'New Form'},
+  {id:302,regNo:'R26-HS-10',dateRcvd:'2025-09-25',dateEff:'2026-01-05',month:'January',service:'HOPSS',pCode:'HR01',pArea:'Human Resource Management Section',title:'FM-PS03-HR01-18 Annual Medical Examination Compliance Monitoring Sheet',docType:'Form',action:'Revision',vFrom:'02',vTo:'03',drcc:'Rhea',tracking:'Revised',remarks:'Revised'},
+  {id:303,regNo:'N26-HS-11',dateRcvd:'2025-09-25',dateEff:'2026-01-05',month:'January',service:'HOPSS',pCode:'HR01',pArea:'Human Resource Management Section',title:'FM-PS03-HR01-46 Pre-Employment Medical Examination Compliance Monitoring Sheet',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Rhea',tracking:'New Form',remarks:'New Form'},
+  {id:304,regNo:'N26-HS-12',dateRcvd:'2025-09-25',dateEff:'2026-01-05',month:'January',service:'HOPSS',pCode:'HR01',pArea:'Human Resource Management Section',title:'FM-PS03-HR01-47 Annual Medical Examination - Non-Compliance Notification Report',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Rhea',tracking:'New Form',remarks:'New Form'},
+  {id:305,regNo:'R26-HS-13',dateRcvd:'2025-10-01',dateEff:'2026-02-23',month:'February',service:'HOPSS',pCode:'LL04',pArea:'Linen and Laundry Unit',title:'PR-PS08-LL04-01 Proper Handling of Hospital Linens',docType:'Procedure',action:'Revision',vFrom:'03',vTo:'04',drcc:'Rhea',tracking:'Revised',remarks:'Revised'},
+  {id:306,regNo:'R26-HS-14',dateRcvd:'2025-10-01',dateEff:'2026-02-23',month:'February',service:'HOPSS',pCode:'LL04',pArea:'Linen and Laundry Unit',title:'WI-PS08-LL04-01 Production and Control of Hospital Linens',docType:'Work Instruction',action:'Revision',vFrom:'04',vTo:'05',drcc:'Rhea',tracking:'Revised',remarks:'Revised'},
+  {id:307,regNo:'R26-HS-14',dateRcvd:'2025-10-27',dateEff:'2026-02-23',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'WI-PS08-LL04-02 Soiled Linen Management',docType:'Work Instruction',action:'Revision',vFrom:'04',vTo:'05',drcc:'Rhea',tracking:'Revised',remarks:'Revised'},
+  {id:308,regNo:'R26-HS-14',dateRcvd:'2025-10-27',dateEff:'2026-02-23',month:'February',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'WI-PS08-LL04-03 Folding and Distribution of Laundered Hospital Linen',docType:'Work Instruction',action:'Revision',vFrom:'04',vTo:'05',drcc:'Rhea',tracking:'Revised',remarks:'Revised'},
+  {id:309,regNo:'R26-HS-15',dateRcvd:'2026-02-16',dateEff:'2026-02-23',month:'February',service:'HOPSS',pCode:'LL04',pArea:'Linen and Laundry Unit',title:'FM-PS08-LL04-10 Schedule of Duties',docType:'Form',action:'Revision',vFrom:'04',vTo:'05',drcc:'Rhea',tracking:'Revised',remarks:'Revised'},
+  {id:310,regNo:'N26-HS-16',dateRcvd:'2026-03-02',dateEff:'2026-03-09',month:'March',service:'HOPSS',pCode:'AD02',pArea:'Hospital Operations and Patient Support Service',title:'PY-PS01-AD02-04 Security Measures',docType:'Policy',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Loimiel',tracking:'New Policy',remarks:'New Policy'},
+  {id:311,regNo:'N26-HS-17',dateRcvd:'2026-03-04',dateEff:'2026-03-09',month:'March',service:'HOPSS',pCode:'AD02',pArea:'Hospital Operations and Patient Support Service',title:'PY-PS01-AD02-03 Watcher\'s Lodge (Abung-Kailyan) Operation and Management',docType:'Policy',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Loimiel',tracking:'New Policy',remarks:'New Policy'},
+  {id:312,regNo:'N26-HS-18',dateRcvd:'2026-03-04',dateEff:'2026-03-09',month:'March',service:'HOPSS',pCode:'AD02',pArea:'Hospital Operations and Patient Support Service',title:'FM-PS01-AD02-01 Indigenous People\'s/Watcher\'s Lodge (Abung-Kailyan) Request Form',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Loimiel',tracking:'New Form',remarks:'New Form'},
+  {id:313,regNo:'R25-HS-19',dateRcvd:'2026-04-08',dateEff:'2026-04-08',month:'April',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-01 Request for Service',docType:'Form',action:'Revision',vFrom:'04',vTo:'05',drcc:'Hana',tracking:'Revised',remarks:'Revised'},
+  {id:314,regNo:'N26-HS-20',dateRcvd:'2026-04-08',dateEff:'2026-04-13',month:'April',service:'HOPSS',pCode:'MT04',pArea:'Engineering and Facilities Management Section',title:'FM-PS04-MT04-39 Request for Service Log Sheet',docType:'Form',action:'New/Creation',vFrom:'00',vTo:'01',drcc:'Hana',tracking:'New Form',remarks:'New Form'},
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE & STORAGE
+// ═══════════════════════════════════════════════════════════
+let DB = [];
+let nextId = 315;
+let cloudCfg = null;
+let F = {svc:'',type:'',action:'',q:''};
+let raSvc = '';
+let syncTimer = null;
+
+const LS_KEY = 'r2tmc_registry_v3';
+const CFG_KEY = 'r2tmc_cloud_cfg';
+
+function loadLocal(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){const d=JSON.parse(raw); DB=d.records; nextId=d.nextId||300; return true;}
+  }catch(e){}
+  return false;
+}
+function saveLocal(){
+  localStorage.setItem(LS_KEY, JSON.stringify({records:DB,nextId,seedVersion:SEED_VERSION,ts:Date.now()}));
+}
+function loadCloudCfg(){
+  try{const c=localStorage.getItem(CFG_KEY); if(c) cloudCfg=JSON.parse(c);}catch(e){}
+}
+function saveCloudConfig(){
+  const sheetId=document.getElementById('cfgSheetId').value.trim();
+  const sheetName=document.getElementById('cfgSheetName').value.trim()||'Registry';
+  const apiKey=document.getElementById('cfgApiKey').value.trim();
+  if(!sheetId){alert('Please enter a Sheet ID.');return;}
+  cloudCfg={sheetId,sheetName,apiKey};
+  localStorage.setItem(CFG_KEY,JSON.stringify(cloudCfg));
+  document.getElementById('cloudPanel').classList.remove('show');
+  setSyncStatus('syncing','Connecting…');
+  fetchFromCloud();
+}
+function showCloudConfig(){
+  const p=document.getElementById('cloudPanel');
+  p.classList.toggle('show');
+  if(cloudCfg){
+    document.getElementById('cfgSheetId').value=cloudCfg.sheetId||'';
+    document.getElementById('cfgSheetName').value=cloudCfg.sheetName||'';
+    document.getElementById('cfgApiKey').value=cloudCfg.apiKey||'';
+  }
+}
+
+// ── CLOUD SYNC via Google Sheets API (read) ──
+async function fetchFromCloud(){
+  if(!cloudCfg||!cloudCfg.sheetId||!cloudCfg.apiKey){setSyncStatus('err','No cloud config');return;}
+  setSyncStatus('syncing','Syncing…');
+  const url=`https://sheets.googleapis.com/v4/spreadsheets/${cloudCfg.sheetId}/values/${encodeURIComponent(cloudCfg.sheetName)}?key=${cloudCfg.apiKey}`;
+  try{
+    const r=await fetch(url);
+    if(!r.ok){throw new Error('HTTP '+r.status);}
+    const d=await r.json();
+    const rows=d.values||[];
+    if(rows.length<2){setSyncStatus('ok','Cloud empty');return;}
+    const headers=rows[0].map(h=>h.trim().toLowerCase());
+    const map={id:'id',regno:'regNo',datereceived:'dateRcvd',dateeffective:'dateEff',month:'month',service:'service',processcode:'pCode',processarea:'pArea',documenttitle:'title',doctype:'docType',action:'action',versionfrom:'vFrom',versionto:'vTo',drcc:'drcc',trackingstatus:'tracking',statusremarks:'remarks'};
+    const parsed=rows.slice(1).map((row,i)=>{
+      const rec={id:nextId+i};
+      headers.forEach((h,ci)=>{if(map[h]) rec[map[h]]=row[ci]||'';});
+      if(rec.id&&!isNaN(parseInt(rec.id))) rec.id=parseInt(rec.id);
+      return rec;
+    }).filter(r=>r.title);
+    if(parsed.length){DB=parsed;nextId=Math.max(...DB.map(r=>r.id||0))+1;saveLocal();renderAll();setSyncStatus('ok',`Synced ${DB.length} records`);}
+    else{setSyncStatus('ok','No data in sheet');}
+  }catch(e){setSyncStatus('err','Sync failed: '+e.message);}
+}
+
+// ── CLOUD WRITE via Apps Script Web App ──
+async function pushToCloud(record){
+  if(!cloudCfg||!cloudCfg.webAppUrl) return; // requires Apps Script setup
+  setSyncStatus('syncing','Saving…');
+  try{
+    await fetch(cloudCfg.webAppUrl,{method:'POST',body:JSON.stringify(record),headers:{'Content-Type':'application/json'}});
+    setSyncStatus('ok','Saved to cloud');
+  }catch(e){setSyncStatus('err','Push failed');console.warn(e);}
+}
+
+function setSyncStatus(state,label){
+  const dot=document.getElementById('syncDot');
+  const lbl=document.getElementById('syncLbl');
+  dot.className='sync-dot'+(state==='syncing'?' syncing':state==='err'?' err':'');
+  lbl.textContent=label;
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+const SEED_VERSION = 'v20260512_115';
+function init(){
+  loadCloudCfg();
+  const loaded = loadLocal();
+  // Force reset if: no local data, fewer records than SEED, or version mismatch
+  let forceReset = !loaded;
+  if(loaded){
+    try{
+      const raw=localStorage.getItem(LS_KEY);
+      const d=JSON.parse(raw);
+      const savedVer=d.seedVersion||'';
+      if(savedVer!==SEED_VERSION || DB.length<SEED.length){ forceReset=true; }
+    }catch(e){ forceReset=true; }
+  }
+  if(forceReset){ DB=[...SEED]; localStorage.setItem(LS_KEY,JSON.stringify({records:DB,nextId:315,seedVersion:SEED_VERSION,ts:Date.now()})); }
+  nextId=Math.max(315,...DB.map(r=>r.id||0));
+  if(cloudCfg&&cloudCfg.apiKey){fetchFromCloud();}
+  else{setSyncStatus('ok','Local only · Set up ☁ cloud');}
+  renderAll();
+  // Auto-sync every 5 minutes if cloud configured
+  setInterval(()=>{if(cloudCfg&&cloudCfg.apiKey) fetchFromCloud();},300000);
+}
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+const SVC_COLORS={
+  'OMCC':'#2563eb','HOPSS':'#0891b2','AHPS':'#d97706',
+  'NURSING SERVICE':'#16a34a','MEDICAL SERVICE':'#94a3b8'
+};
+function svcPill(s){const c=SVC_COLORS[s]||'#94a3b8';const lb=s==='NURSING SERVICE'?'Nursing':s==='MEDICAL SERVICE'?'Medical':s;return `<span class="svc-pill" style="background:${c}1a;color:${c};border:1px solid ${c}33">${lb}</span>`;}
+
+const ACTION_COLORS={'New/Creation':'#16a34a','Revision':'#d97706','Transfer':'#7c3aed','Uncontrolled Copy':'#0891b2','Cancellation':'#dc2626'};
+const ACTION_PILL={'New/Creation':'p-new','Revision':'p-rev','Transfer':'p-trf','Uncontrolled Copy':'p-unc','Cancellation':'p-can'};
+function actionPill(a){return `<span class="pill ${ACTION_PILL[a]||''}">${a==='New/Creation'?'New':a==='Revision'?'Rev':a==='Uncontrolled Copy'?'Uncont.':a==='Cancellation'?'Cancel':a}</span>`;}
+
+const TRK_COLORS={'Issued':'#16a34a','Revised':'#d97706','New Form':'#0891b2','New Policy':'#d97706','Endorsed':'#7c3aed','On-going':'#475569','Transferred':'#075985','Cancelled':'#dc2626'};
+function trkBadge(t){const cls={'Issued':'tb-issued','Revised':'tb-revised','New Form':'tb-newform','New Policy':'tb-newpol','Endorsed':'tb-endorsed','On-going':'tb-ongoing','Transferred':'tb-transferred','Cancelled':'tb-cancelled'}[t]||'tb-ongoing';return `<span class="trk-badge ${cls}">${t||'—'}</span>`;}
+
+const DOC_COLORS={'Form':'#2563eb','Policy':'#16a34a','Work Instruction':'#7c3aed','Procedure':'#d97706','Manual':'#dc2626'};
+function typTag(t){const c=DOC_COLORS[t]||'#64748b';return `<span class="typ-tag" style="background:${c}14;color:${c};border:1px solid ${c}2e">${t}</span>`;}
+
+function cnt(arr,key,val){return arr.filter(r=>r[key]===val).length;}
+function grp(arr,key){const m={};arr.forEach(r=>{const v=r[key]||'—';if(!m[v])m[v]=0;m[v]++;});return m;}
+function topN(obj,n){return Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,n);}
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════
+function renderDashboard(){
+  const D=DB;
+  const total=D.length;
+  const newC=cnt(D,'action','New/Creation');
+  const rev=cnt(D,'action','Revision');
+  const trf=cnt(D,'action','Transfer');
+  const unc=cnt(D,'action','Uncontrolled Copy');
+  const can=cnt(D,'action','Cancellation');
+
+  // KPIs
+  const kpis=[
+    {n:total,l:'Total Documents',s:'2026 records',c:'var(--teal)',pct:100},
+    {n:newC,l:'New / Created',s:'New/Creation actions',c:'#16a34a',pct:Math.round(newC/total*100)},
+    {n:rev,l:'Revisions',s:'Revised documents',c:'#d97706',pct:Math.round(rev/total*100)},
+    {n:trf,l:'Transferred',s:'Transfer actions',c:'#7c3aed',pct:Math.round(trf/total*100)},
+    {n:unc,l:'Uncontrolled',s:'Uncontrolled copies',c:'#0891b2',pct:Math.round(unc/total*100)},
+    {n:can,l:'Cancelled',s:'Cancellation actions',c:'#dc2626',pct:Math.round(can/total*100)},
+  ];
+  document.getElementById('kpis').innerHTML=kpis.map((k,i)=>`
+    <div class="kpi" style="border-top-color:${k.c};animation-delay:${i*0.04}s">
+      <div class="kpi-n" style="color:${k.c}">${k.n}</div>
+      <div class="kpi-l">${k.l}</div>
+      <div class="kpi-s">${k.s}</div>
+      <div class="kpi-pct-row"><div class="kpi-pct-bar"><div class="kpi-pct-fill" style="width:${k.pct}%;background:${k.c}"></div></div><span class="kpi-pct-lbl">${k.pct}%</span></div>
+    </div>`).join('');
+
+  document.getElementById('badge-total').textContent=`${total} records`;
+
+  // Monthly activity chart
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const svcCols={'OMCC':SVC_COLORS['OMCC'],'HOPSS':SVC_COLORS['HOPSS'],'AHPS':SVC_COLORS['AHPS'],'NURSING SERVICE':SVC_COLORS['NURSING SERVICE'],'MEDICAL SERVICE':SVC_COLORS['MEDICAL SERVICE']};
+  const moData={};
+  MONTHS.forEach(m=>{moData[m]={};Object.keys(svcCols).forEach(s=>moData[m][s]=0);});
+  D.forEach(r=>{if(r.month&&moData[r.month])moData[r.month][r.service]=(moData[r.month][r.service]||0)+1;});
+  const activeMos=MONTHS.filter(m=>Object.values(moData[m]).some(v=>v>0));
+  document.getElementById('mo-chart').innerHTML=activeMos.map(m=>{
+    const tot=Object.values(moData[m]).reduce((a,b)=>a+b,0);
+    const segs=Object.entries(moData[m]).filter(([,v])=>v>0).map(([s,v])=>`<div class="mseg" style="flex:${v};background:${svcCols[s]}"><span>${v>2?s.split(' ')[0]:''}</span></div>`).join('');
+    return `<div class="mrow"><div class="ml">${m.slice(0,3)}</div><div class="mbar">${segs}</div><div class="mtot">${tot}</div></div>`;
+  }).join('')+`<div class="mrow"><div class="ml" style="color:var(--text4);font-style:italic">No Eff.</div><div class="mbar"><div class="mseg" style="flex:${D.filter(r=>!r.month).length};background:#94a3b8"></div></div><div class="mtot">${D.filter(r=>!r.month).length}</div></div>`;
+
+  // Donut
+  const actionGroups={};
+  D.forEach(r=>{actionGroups[r.action]=(actionGroups[r.action]||0)+1;});
+  const aColors={'New/Creation':'#16a34a','Transfer':'#7c3aed','Revision':'#d97706','Uncontrolled Copy':'#0891b2','Cancellation':'#dc2626'};
+  let offset=0;
+  const circles=Object.entries(actionGroups).map(([a,v])=>{
+    const pct=v/total*100;
+    const c=`<circle cx="18" cy="18" r="15.9" fill="none" stroke="${aColors[a]||'#94a3b8'}" stroke-width="3.8" stroke-dasharray="${pct} ${100-pct}" stroke-dashoffset="${-offset}" stroke-linecap="round"></circle>`;
+    offset+=pct; return c;
+  }).join('');
+  const legs=Object.entries(actionGroups).map(([a,v])=>`<div class="legr"><span class="legsq" style="background:${aColors[a]||'#94a3b8'}"></span><span>${a}</span><span class="legpct">${Math.round(v/total*100)}%</span><span class="legv">${v}</span></div>`).join('');
+  document.getElementById('donut-wrap').innerHTML=`<div class="dw"><div class="drel"><svg viewBox="0 0 36 36" width="115" height="115"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#f1f5f9" stroke-width="3.8"></circle>${circles}</svg><div class="dctr"><div class="dn">${total}</div><div class="dl">Total</div></div></div><div class="leglist">${legs}</div></div>`;
+
+  // Doc type bar
+  const typeG=grp(D,'docType');
+  const maxT=Math.max(...Object.values(typeG));
+  document.getElementById('type-bc').innerHTML=topN(typeG,8).map(([t,v])=>`<div class="br"><div class="bl">${t}</div><div class="bt"><div class="bf" style="width:${v/maxT*100}%;background:${DOC_COLORS[t]||'#94a3b8'}"></div></div><div class="bv">${v}</div></div>`).join('');
+
+  // Service bar
+  const svcG=grp(D,'service');
+  const maxS=Math.max(...Object.values(svcG));
+  document.getElementById('svc-bc').innerHTML=topN(svcG,6).map(([s,v])=>`<div class="br"><div class="bl">${s==='NURSING SERVICE'?'Nursing':s==='MEDICAL SERVICE'?'Medical':s}</div><div class="bt"><div class="bf" style="width:${v/maxS*100}%;background:${SVC_COLORS[s]||'#94a3b8'}"></div></div><div class="bv">${v}</div></div>`).join('');
+
+  // Area bar
+  const areaG={};
+  D.forEach(r=>{const k=`${r.pCode}  ${r.pArea}`;areaG[k]=(areaG[k]||0)+1;});
+  const maxA=Math.max(...Object.values(areaG));
+  document.getElementById('area-bc').innerHTML=topN(areaG,8).map(([k,v])=>{const [code,...rest]=k.split('  ');return `<div class="br"><div class="bl"><div class="bl code">${code}</div><div class="bl sub">${rest.join(' ').slice(0,20)}</div></div><div class="bt"><div class="bf" style="width:${v/maxA*100}%;background:var(--teal)"></div></div><div class="bv">${v}</div></div>`;}).join('');
+
+  // DRCC bar
+  const drccG=grp(D.filter(r=>r.drcc),'drcc');
+  const maxD=Math.max(...Object.values(drccG));
+  const drccColors=['#2563eb','#7c3aed','#16a34a','#d97706','#0891b2','#dc2626','#64748b','#94a3b8'];
+  document.getElementById('drcc-bc').innerHTML=topN(drccG,10).map(([d,v],i)=>`<div class="br"><div class="bl">${d}</div><div class="bt"><div class="bf" style="width:${v/maxD*100}%;background:${drccColors[i%drccColors.length]}"></div></div><div class="bv">${v}</div></div>`).join('');
+
+  // Tracking tiles
+  const trkG=grp(D,'tracking');
+  const trkOrder=['New Form','On-going','Endorsed','Revised','Issued','Cancelled','Transferred','New Policy'];
+  document.getElementById('trk-tiles').innerHTML=trkOrder.map(t=>{
+    const v=trkG[t]||0; if(!v) return '';
+    const c=TRK_COLORS[t]||'#64748b';
+    return `<div class="trk-tile" style="background:${c}0f;border:1.5px solid ${c}28"><div class="trk-tile-n" style="color:${c}">${v}</div><div>${trkBadge(t)}</div></div>`;
+  }).join('');
+  document.getElementById('trk-badge').textContent=`${total} total`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PER MONTH
+// ═══════════════════════════════════════════════════════════
+function renderMonthly(){
+  const byMo={};
+  DB.forEach(r=>{const m=r.month||'No Date';if(!byMo[m])byMo[m]=[];byMo[m].push(r);});
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December','No Date'];
+  const active=MONTHS.filter(m=>byMo[m]);
+  const svcCol=SVC_COLORS;
+  document.getElementById('mo-grid').innerHTML=active.map(m=>{
+    const recs=byMo[m];
+    const svcCnt={};recs.forEach(r=>svcCnt[r.service]=(svcCnt[r.service]||0)+1);
+    const segs=Object.entries(svcCnt).map(([s,v])=>`<div class="mo-seg" style="flex:${v};background:${svcCol[s]||'#94a3b8'}"></div>`).join('');
+    const tags=topN(svcCnt,3).map(([s,v])=>{const c=svcCol[s]||'#94a3b8';return `<div class="mo-tag" style="background:${c}1a;color:${c}">${s==='NURSING SERVICE'?'Nursing':s==='MEDICAL SERVICE'?'Medical':s} (${v})</div>`;}).join('');
+    return `<div class="mo-card" onclick="selMo('${m}')">
+      <div class="mo-hd"><div><div class="mo-name">${m}</div><div style="font-size:9px;color:var(--text4);font-weight:600">Date Effective</div></div><div class="mo-n">${recs.length}</div></div>
+      <div class="mo-spark">${segs}</div>
+      <div class="mo-tags">${tags}</div>
+    </div>`;
+  }).join('');
+}
+function selMo(m){
+  const recs=DB.filter(r=>(r.month||'No Date')===m);
+  document.getElementById('mo-detail').innerHTML=`<div class="card"><div class="ch"><div class="ct">${m}</div><div class="cbadge">${recs.length} docs</div></div><div class="tw">${buildTable(recs)}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PER AREA
+// ═══════════════════════════════════════════════════════════
+function renderPerArea(){
+  const areaMap={};
+  DB.forEach(r=>{const k=`${r.pCode}  ${r.pArea}`;if(!areaMap[k]){areaMap[k]={code:r.pCode,name:r.pArea,service:r.service,recs:[]};}areaMap[k].recs.push(r);});
+  const areas=Object.entries(areaMap).sort((a,b)=>b[1].recs.length-a[1].recs.length);
+  document.getElementById('ar-grid').innerHTML=areas.map(([k,a])=>{
+    const typeG=grp(a.recs,'docType');
+    const tags=topN(typeG,3).map(([t,v])=>`<span class="typ-tag" style="background:${DOC_COLORS[t]||'#94a3b8'}14;color:${DOC_COLORS[t]||'#94a3b8'};border:1px solid ${DOC_COLORS[t]||'#94a3b8'}2e;font-size:9px;font-weight:700">${t}(${v})</span>`).join('');
+    return `<div class="ar-card" onclick="selAr('${k.replace(/'/g,"\\'")}')">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px"><div class="ar-code">${a.code}</div>${svcPill(a.service)}</div>
+      <div class="ar-name">${a.name}</div>
+      <div class="ar-bot"><div><div class="ar-n">${a.recs.length}</div><div class="ar-l">Documents</div></div><div class="ar-tags">${tags}</div></div>
+    </div>`;
+  }).join('');
+}
+function selAr(k){
+  const recs=DB.filter(r=>`${r.pCode}  ${r.pArea}`===k);
+  document.getElementById('ar-detail').innerHTML=`<div class="card"><div class="ch"><div class="ct">${k}</div><div class="cbadge">${recs.length} docs</div></div><div class="tw">${buildTable(recs)}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// REGISTRY BY AREA
+// ═══════════════════════════════════════════════════════════
+function setRaSvc(s,btn){
+  raSvc=s;
+  document.querySelectorAll('#ra-svc-btns .fb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderRegArea();
+}
+function renderRegArea(){
+  const q=(document.getElementById('ra-search').value||'').toLowerCase();
+  const areaMap={};
+  DB.filter(r=>(!raSvc||r.service===raSvc)&&(!q||(r.pArea+r.title+r.pCode).toLowerCase().includes(q)))
+    .forEach(r=>{const k=`${r.pCode}  ${r.pArea}`;if(!areaMap[k]){areaMap[k]={code:r.pCode,name:r.pArea,service:r.service,recs:[]};}areaMap[k].recs.push(r);});
+  if(!Object.keys(areaMap).length){document.getElementById('ra-content').innerHTML='<div style="padding:32px;text-align:center;color:var(--text4)">No records match.</div>';return;}
+  document.getElementById('ra-content').innerHTML=Object.entries(areaMap).sort((a,b)=>b[1].recs.length-a[1].recs.length).map(([k,a])=>{
+    const actionG=grp(a.recs,'action');
+    const pills=Object.entries(actionG).map(([act,v])=>`<span class="pill ${ACTION_PILL[act]||''}" style="font-size:9px">${act==='New/Creation'?'New':act==='Revision'?'Rev':act==='Cancellation'?'Cancel':act==='Uncontrolled Copy'?'Uncont.':'Transfer'} (${v})</span>`).join('');
+    const typeG=grp(a.recs,'docType');
+    const typeTags=Object.entries(typeG).map(([t,v])=>`<span class="typ-tag" style="background:${DOC_COLORS[t]||'#94a3b8'}14;color:${DOC_COLORS[t]||'#94a3b8'};border:1px solid ${DOC_COLORS[t]||'#94a3b8'}2e;font-size:9px;font-weight:700">${t}(${v})</span>`).join('');
+    const statsBar=`<div class="statsbar"><div class="sb-box"><div class="sb-n" style="color:var(--teal)">${a.recs.length}</div><div class="sb-l">Total</div></div>${Object.entries(grp(a.recs,'tracking')).map(([t,v])=>`<div class="sb-box"><div class="sb-n" style="color:${TRK_COLORS[t]||'#64748b'}">${v}</div><div class="sb-l">${t}</div></div>`).join('')}</div>`;
+    return `<div class="ra-section"><div class="ra-hdr" onclick="toggleRa(this)"><div class="ra-code">${a.code}</div><div class="ra-name">${a.name}</div><div class="ra-meta">${svcPill(a.service)}${pills}${typeTags}</div><div class="ra-cnt">${a.recs.length}</div><div class="ra-tog">▲</div></div><div class="ra-body">${statsBar}<div class="tw">${buildTable(a.recs)}</div></div></div>`;
+  }).join('');
+}
+function toggleRa(hdr){
+  const body=hdr.nextElementSibling;
+  const tog=hdr.querySelector('.ra-tog');
+  if(body.classList.contains('hidden')){body.classList.remove('hidden');tog.classList.remove('closed');}
+  else{body.classList.add('hidden');tog.classList.add('closed');}
+}
+
+// ═══════════════════════════════════════════════════════════
+// TRACKING PAGE
+// ═══════════════════════════════════════════════════════════
+function renderTracking(){
+  const q=(document.getElementById('tq').value||'').toLowerCase();
+  const ts=document.getElementById('ts').value;
+  const tsvc=document.getElementById('tsvc').value;
+  const tact=document.getElementById('tact').value;
+  let filtered=DB.filter(r=>
+    (!ts||r.tracking===ts)&&
+    (!tsvc||r.service===tsvc)&&
+    (!tact||r.action===tact)&&
+    (!q||(r.regNo+r.title+r.pArea+r.drcc).toLowerCase().includes(q))
+  );
+  // Group by regNo
+  const byReg={};
+  filtered.forEach(r=>{if(!byReg[r.regNo])byReg[r.regNo]=[];byReg[r.regNo].push(r);});
+  if(!Object.keys(byReg).length){document.getElementById('trk-results').innerHTML='<div style="padding:32px;text-align:center;color:var(--text4)">No records match.</div>';return;}
+  document.getElementById('trk-results').innerHTML=Object.entries(byReg).map(([reg,recs])=>{
+    const first=recs[0];
+    return `<div class="trk-card"><div class="trk-hdr"><span class="trk-reg">${reg}</span><span class="yr-badge-2026">2026</span><span style="width:1px;height:14px;background:var(--border)"></span>${svcPill(first.service)}<span style="font-size:11.5px;color:var(--text2);font-weight:500">${first.pCode}  ${first.pArea}</span><span style="margin-left:auto;display:flex;gap:6px;align-items:center"><span style="font-size:10.5px;color:var(--text3)">${first.dateRcvd}</span>${trkBadge(first.tracking)}<div class="act-btn" onclick="openEdit(${first.id})">✏️</div></span></div><div class="tw"><table class="tbl" style="min-width:700px"><thead><tr><th>Reg. No.</th><th>Date Rcvd</th><th>Date Eff.</th><th>Document Title</th><th>Type</th><th>Action</th><th>Version</th><th>Tracking</th><th>Status/Remarks</th><th></th></tr></thead><tbody>${recs.map(r=>`<tr><td class="c-reg">${r.regNo}</td><td style="font-size:10.5px;color:var(--text3);white-space:nowrap">${r.dateRcvd}</td><td style="font-size:10.5px;color:var(--text);white-space:nowrap;font-weight:600">${r.dateEff||'—'}</td><td class="c-title"><div class="tmain">${r.title}</div></td><td>${typTag(r.docType)}</td><td>${actionPill(r.action)}</td><td style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);white-space:nowrap">${r.vFrom}→${r.vTo}</td><td>${trkBadge(r.tracking)}</td><td class="c-stat">${r.remarks}</td><td><div class="acts" style="opacity:1"><div class="act-btn" onclick="openEdit(${r.id})">✏️</div></div></td></tr>`).join('')}</tbody></table></div></div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// ALL TRANSACTIONS
+// ═══════════════════════════════════════════════════════════
+function setF(key,val,btn){
+  F[key]=val;
+  btn.closest('[id]').querySelectorAll(`.fb[onclick*="setF('${key}"]`).forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderTrans();
+}
+function renderTrans(){
+  let filtered=DB.filter(r=>
+    (!F.svc||r.service===F.svc)&&
+    (!F.type||r.docType===F.type)&&
+    (!F.action||r.action===F.action)&&
+    (!F.q||(r.regNo+r.title+r.pArea+r.drcc).toLowerCase().includes(F.q.toLowerCase()))
+  );
+  document.getElementById('trans-tbody').innerHTML=filtered.map(r=>`
+    <tr>
+      <td class="c-reg">${r.regNo}</td>
+      <td style="font-size:10.5px;color:var(--text3);white-space:nowrap">${r.dateRcvd}</td>
+      <td style="font-size:10.5px;color:var(--text3);white-space:nowrap">${r.month||'—'}</td>
+      <td>${svcPill(r.service)}</td>
+      <td class="c-area">${r.pCode}  ${r.pArea}</td>
+      <td class="c-title"><div class="tmain">${r.title}</div></td>
+      <td>${typTag(r.docType)}</td>
+      <td>${actionPill(r.action)}</td>
+      <td style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);white-space:nowrap">${r.vFrom}→${r.vTo}</td>
+      <td style="font-size:10.5px;color:var(--text3);white-space:nowrap">${r.dateEff||'—'}</td>
+      <td style="font-size:10.5px;color:var(--text3);white-space:nowrap">${r.drcc||'—'}</td>
+      <td>${trkBadge(r.tracking)}</td>
+      <td class="c-stat">${r.remarks}</td>
+      <td><div class="acts"><div class="act-btn" onclick="openEdit(${r.id})">✏️</div><div class="act-btn del" onclick="delRec(${r.id})">🗑</div></div></td>
+    </tr>`).join('');
+  document.getElementById('trans-cnt').textContent=`Showing ${filtered.length} of ${DB.length} records`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// DRCC PAGE
+// ═══════════════════════════════════════════════════════════
+function renderDRCC(){
+  const drccMap={};
+  DB.filter(r=>r.drcc).forEach(r=>{if(!drccMap[r.drcc])drccMap[r.drcc]={name:r.drcc,service:r.service,recs:[]};drccMap[r.drcc].recs.push(r);});
+  const sorted=Object.values(drccMap).sort((a,b)=>b.recs.length-a.recs.length);
+  const avatarColors=['#2563eb','#7c3aed','#16a34a','#d97706','#0891b2','#dc2626','#64748b','#94a3b8'];
+  const kpiHtml=`<div class="kpi-row" style="grid-template-columns:repeat(${Math.min(sorted.length,6)},1fr);margin-bottom:16px">${sorted.map((m,i)=>`<div class="kpi" style="--kc:${avatarColors[i%avatarColors.length]};border-top-color:${avatarColors[i%avatarColors.length]}"><div class="kpi-n" style="color:${avatarColors[i%avatarColors.length]}">${m.recs.length}</div><div class="kpi-l">${m.name}</div><div class="kpi-s">${m.service==='NURSING SERVICE'?'Nursing':m.service==='MEDICAL SERVICE'?'Medical':m.service}</div></div>`).join('')}</div>`;
+  const cards=sorted.map((m,i)=>{
+    const ac=avatarColors[i%avatarColors.length];
+    const actionG=grp(m.recs,'action');
+    const trkG=grp(m.recs,'tracking');
+    const pillsHtml=Object.entries(actionG).map(([a,v])=>`${actionPill(a)} <span style="font-size:10px;color:var(--text3)">${v}</span>`).join('');
+    const trkHtml=Object.entries(trkG).map(([t,v])=>`${trkBadge(t)} <span style="font-size:10px;color:var(--text3)">${v}</span>`).join('');
+    return `<div class="card" style="margin-bottom:12px">
+      <div style="padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;gap:11px;flex-wrap:wrap">
+        <div class="drcc-avatar" style="background:${ac}">${m.name.charAt(0).toUpperCase()}</div>
+        <div><div style="font-size:13.5px;font-weight:800;color:var(--text)">${m.name}</div><div style="font-size:10px;color:var(--text3)">${m.service==='NURSING SERVICE'?'Nursing':m.service==='MEDICAL SERVICE'?'Medical':m.service}: ${m.recs.length}</div></div>
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${pillsHtml}${trkHtml}</div>
+      </div>
+      <div class="tw">${buildTable(m.recs)}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('drcc-content').innerHTML=kpiHtml+cards;
+}
+
+// ═══════════════════════════════════════════════════════════
+// TABLE BUILDER
+// ═══════════════════════════════════════════════════════════
+function buildTable(recs){
+  const rows=recs.map(r=>`<tr>
+    <td class="c-reg">${r.regNo}</td>
+    <td style="font-size:10.5px;color:var(--text3);white-space:nowrap">${r.dateRcvd}</td>
+    <td class="c-title"><div class="tmain">${r.title}</div></td>
+    <td>${typTag(r.docType)}</td>
+    <td>${actionPill(r.action)}</td>
+    <td style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--text3);white-space:nowrap">${r.vFrom}→${r.vTo}</td>
+    <td style="font-size:10.5px;color:var(--text3);white-space:nowrap">${r.drcc||'—'}</td>
+    <td style="padding:8px 10px">${trkBadge(r.tracking)}</td>
+    <td class="c-stat">${r.remarks}</td>
+    <td><div class="acts"><div class="act-btn" onclick="openEdit(${r.id})">✏️</div></div></td>
+  </tr>`).join('');
+  return `<table class="tbl"><thead><tr><th>Reg. No.</th><th>Date</th><th>Document Title</th><th>Type</th><th>Action</th><th>Ver.</th><th>DRCC</th><th>Tracking</th><th>Status/Remarks</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODAL (ADD/EDIT)
+// ═══════════════════════════════════════════════════════════
+function openAdd(){
+  document.getElementById('modal-title').textContent='Add Document';
+  document.getElementById('edit-id').value='';
+  ['regno','date','dateeff','pcode','parea','title','drcc','remarks'].forEach(k=>document.getElementById('f-'+k).value='');
+  document.getElementById('f-service').value='OMCC';
+  document.getElementById('f-doctype').value='Form';
+  document.getElementById('f-action').value='New/Creation';
+  document.getElementById('f-tracking').value='New Form';
+  document.getElementById('f-vfrom').value='00';
+  document.getElementById('f-vto').value='01';
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function openEdit(id){
+  const r=DB.find(x=>x.id===id);if(!r)return;
+  document.getElementById('modal-title').textContent='Edit Document';
+  document.getElementById('edit-id').value=id;
+  document.getElementById('f-regno').value=r.regNo||'';
+  document.getElementById('f-date').value=r.dateRcvd||'';
+  document.getElementById('f-dateeff').value=r.dateEff||'';
+  document.getElementById('f-service').value=r.service||'OMCC';
+  document.getElementById('f-pcode').value=r.pCode||'';
+  document.getElementById('f-parea').value=r.pArea||'';
+  document.getElementById('f-title').value=r.title||'';
+  document.getElementById('f-doctype').value=r.docType||'Form';
+  document.getElementById('f-action').value=r.action||'New/Creation';
+  document.getElementById('f-vfrom').value=r.vFrom||'';
+  document.getElementById('f-vto').value=r.vTo||'';
+  document.getElementById('f-drcc').value=r.drcc||'';
+  document.getElementById('f-tracking').value=r.tracking||'On-going';
+  document.getElementById('f-remarks').value=r.remarks||'';
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('show');}
+
+function saveRecord(){
+  const idVal=document.getElementById('edit-id').value;
+  const dateRcvd=document.getElementById('f-date').value;
+  const dateEff=document.getElementById('f-dateeff').value;
+  const MONTHS_MAP={1:'January',2:'February',3:'March',4:'April',5:'May',6:'June',7:'July',8:'August',9:'September',10:'October',11:'November',12:'December'};
+  const month=dateEff?MONTHS_MAP[parseInt(dateEff.split('-')[1])]:dateRcvd?MONTHS_MAP[parseInt(dateRcvd.split('-')[1])]:'';
+  const rec={
+    id:idVal?parseInt(idVal):nextId++,
+    regNo:document.getElementById('f-regno').value.trim(),
+    dateRcvd,dateEff,month,
+    service:document.getElementById('f-service').value,
+    pCode:document.getElementById('f-pcode').value.trim(),
+    pArea:document.getElementById('f-parea').value.trim(),
+    title:document.getElementById('f-title').value.trim(),
+    docType:document.getElementById('f-doctype').value,
+    action:document.getElementById('f-action').value,
+    vFrom:document.getElementById('f-vfrom').value.trim(),
+    vTo:document.getElementById('f-vto').value.trim(),
+    drcc:document.getElementById('f-drcc').value.trim(),
+    tracking:document.getElementById('f-tracking').value,
+    remarks:document.getElementById('f-remarks').value.trim(),
+  };
+  if(!rec.title){alert('Document title is required.');return;}
+  if(idVal){const idx=DB.findIndex(r=>r.id===parseInt(idVal));if(idx>-1)DB[idx]=rec;else DB.push(rec);}
+  else DB.push(rec);
+  saveLocal();
+  pushToCloud(rec);
+  closeModal();
+  renderAll();
+}
+
+function delRec(id){
+  if(!confirm('Delete this record?')) return;
+  DB=DB.filter(r=>r.id!==id);
+  saveLocal();
+  renderAll();
+}
+
+function confirmReset(){
+  if(!confirm('Reset to original 97 seed records? All local changes will be lost.')) return;
+  DB=[...SEED];
+  nextId=300;
+  saveLocal();
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════════
+// CSV EXPORT
+// ═══════════════════════════════════════════════════════════
+function exportCSV(){
+  const headers=['ID','RegNo','DateReceived','DateEffective','Month','Service','ProcessCode','ProcessArea','DocumentTitle','DocType','Action','VersionFrom','VersionTo','DRCC','TrackingStatus','StatusRemarks'];
+  const rows=DB.map(r=>[r.id,r.regNo,r.dateRcvd,r.dateEff,r.month,r.service,r.pCode,r.pArea,r.title,r.docType,r.action,r.vFrom,r.vTo,r.drcc,r.tracking,r.remarks].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`R2TMC_DocumentRegistry_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ═══════════════════════════════════════════════════════════
+// PAGE NAV
+// ═══════════════════════════════════════════════════════════
+function goPage(page,tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('page-'+page).classList.add('active');
+  tab.classList.add('on');
+  // Lazy render
+  if(page==='monthly') renderMonthly();
+  else if(page==='perarea') renderPerArea();
+  else if(page==='regarea') renderRegArea();
+  else if(page==='tracking') renderTracking();
+  else if(page==='transactions') renderTrans();
+  else if(page==='drcc') renderDRCC();
+  else if(page==='qmsrouting'){ if(window._qrtInit) window._qrtInit(); }
+}
+
+function renderAll(){
+  renderDashboard();
+  renderTrans();
+}
+
+// Modal close on overlay click
+document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ═══════════════════════════════════════════════════════════
+// START
+// ═══════════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
